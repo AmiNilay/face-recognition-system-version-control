@@ -139,6 +139,24 @@ def compute_l2_normalized_composite(embeddings: List[np.ndarray]) -> np.ndarray:
     return np.array(composite, dtype=np.float64)
 
 
+def compute_mean_composite(embeddings: List[np.ndarray]) -> np.ndarray:
+    """
+    Average several 128-d embeddings into one template (the Euclidean centroid).
+
+    The mean stays on the same scale as live embeddings, so it matches them at normal
+    distances. (L2-normalising it, as compute_l2_normalized_composite does, shrinks it to
+    unit length while live dlib embeddings are longer, which pushes a genuine match
+    far from its own template.)
+
+    Raises:
+        ValueError: If no valid embeddings are given.
+    """
+    valid = [np.array(e, dtype=np.float64) for e in (embeddings or []) if e is not None]
+    if not valid:
+        raise ValueError("Cannot compute composite embedding from empty list.")
+    return np.mean(valid, axis=0)
+
+
 def measure_frame_sharpness(bgr_crop: np.ndarray) -> float:
     """
     Measure image sharpness using the variance of the Laplacian operator.
@@ -294,7 +312,7 @@ class CompositeEnrollmentSession:
             if self.current_step_index >= len(ENROLLMENT_STEPS):
                 self.is_completed = True
                 self.completion_time = format_ist_timestamp()
-                self.composite_embedding = compute_l2_normalized_composite(
+                self.composite_embedding = compute_mean_composite(
                     list(self.captured_embeddings.values())
                 )
                 return {

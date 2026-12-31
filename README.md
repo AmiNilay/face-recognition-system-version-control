@@ -4,8 +4,8 @@
   <img src="https://img.shields.io/badge/Version-2.1.0_Enterprise-7928CA?style=for-the-badge" alt="Version 2.1.0 Enterprise">
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/OpenCV-YuNet_DNN-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV">
-  <img src="https://img.shields.io/badge/Tests-92%2F92_Passing-success?style=for-the-badge" alt="Tests 92/92 Passing">
+  <img src="https://img.shields.io/badge/OpenCV-HOG_%7C_YuNet-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV">
+  <img src="https://img.shields.io/badge/Tests-98%2F98_Passing-success?style=for-the-badge" alt="Tests 98/98 Passing">
   <img src="https://img.shields.io/badge/License-MIT-41AD48?style=for-the-badge" alt="License">
 </p>
 
@@ -26,12 +26,12 @@
 
 ### 2. 📱 Apple Face ID Multi-Angle Guided Enrollment Wizard
 - **Interactive 36-Segment Circular HUD:** Visual progress ring guiding the user through 5 geometric poses: Frontal, Left (Yaw -25°), Right (Yaw +25°), Up (Pitch +18°), and Down (Pitch -18°).
-- **$L_2$-Normalized Fréchet Centroid Vectors:** Combines multi-angle embeddings into a single composite representation guaranteeing $\|\mathbf{e}_{\text{composite}}\|_2 = 1.0$.
+- **Mean Centroid Template:** Averages the five pose embeddings into one template that stays on the same scale as live embeddings, so a genuine match keeps a small distance to it.
 - **Instant Launchers:** Run via `scripts\run_face_id_wizard.bat` or `python scripts/add_faces_wizard.py`.
 
-### 3. ⚡ $O(\log N)$ Spatial Indexing & 60+ FPS YuNet DNN
+### 3. ⚡ $O(\log N)$ Spatial Indexing & Selectable Face Detectors
 - **SciPy `cKDTree` Nearest-Neighbor Index:** Sub-millisecond vector retrieval across 10,000+ registered identities, eliminating legacy $O(N)$ linear search lag.
-- **OpenCV YuNet Deep Learning Detector:** Modern ONNX deep learning face detector achieving **60+ FPS** with superior accuracy under extreme angles and lighting.
+- **Detectors:** HOG (default, CPU), Haar cascade, and OpenCV YuNet (optional DNN: put `face_detection_yunet_2023mar.onnx` in `models/` and set `face_recognition.model: yunet`; without the file it falls back to Haar). No frame-rate figure has been benchmarked.
 
 ### 4. 🌐 FastAPI Edge Microservice Mode & WebSockets
 - **Asynchronous ASGI Architecture:** High-throughput REST API running on Uvicorn (`src/api/`, port 8000).
@@ -47,7 +47,7 @@
 - **Instant Launcher:** Run via `scripts\run_rtsp_stream.bat` or `python main.py --rtsp "<URL>" --motion`.
 
 ### 6. 🔒 Cryptographic Hardening & Audit Integrity
-- **AES-256 Fernet Template Encryption:** Biometric embeddings encrypted at rest (`.dat`), preventing template extraction.
+- **Fernet Template Encryption (AES-128-CBC + HMAC-SHA256):** Biometric embeddings encrypted at rest (`.dat`), preventing template extraction.
 - **Chained SHA-256 Tamper-Evident Audit Ledger:** Blockchain-style hash linking for every recognition event in `logs/audit_log.json`.
 - **Strict Input Sanitization:** Protection against path traversal attacks (`../../etc/passwd`).
 
@@ -58,7 +58,7 @@
 - Automated Indian Standard Time (IST, UTC+05:30) logging with Apple-styled executive HTML dashboards and CSV exports.
 
 ### 9. 🧪 100% Passing Automated Test Suite
-- Comprehensive pytest suite with **92 / 92 unit tests passing** across API, Face ID wizard, RTSP streaming, anti-spoofing, reporting, paths, and encryption.
+- Comprehensive pytest suite with **98 / 98 unit tests passing** across API, Face ID wizard, RTSP streaming, anti-spoofing, reporting, paths, and encryption.
 
 ---
 
@@ -99,7 +99,7 @@ pip install -r requirements.txt
 pip install -e .
 frs --gui            # same as: python main.py --gui
 
-# 3. Verify complete unit test suite (92 tests)
+# 3. Verify complete unit test suite (98 tests)
 python -m unittest discover tests -p "test_*.py"
 ```
 
@@ -134,7 +134,7 @@ face-recognition-system-version-control/
 │   ├── anti_spoofing/                    # Liveness package: blink (EAR), FFT moiré, 3D pose, challenge-response, engine
 │   ├── api/                              # FastAPI package: app factory, schemas, routes, WebSocket, server
 │   ├── audio_announcer.py                # Offline TTS voice synthesizer (pyttsx3)
-│   ├── composite_enrollment.py           # Apple Face ID Fréchet centroid synthesizer
+│   ├── composite_enrollment.py           # Apple Face ID mean-centroid synthesizer
 │   ├── database_manager.py               # SQLite schema & tamper-evident audit ledger
 │   ├── enrollment.py                     # Shared enrollment service (API, GUI, CLI wizard)
 │   ├── face_detector.py                  # OpenCV YuNet DNN & HOG detection abstractions
@@ -146,16 +146,17 @@ face-recognition-system-version-control/
 │   ├── paths.py                          # Single source of truth for on-disk locations
 │   ├── motion_detector.py                # OpenCV MOG2 background motion gating
 │   ├── rtsp_stream.py                    # Threaded zero-latency RTSP camera reader
-│   ├── security.py                       # AES-256 Fernet encryption & path sanitizer
+│   ├── security.py                       # Fernet (AES-128) encryption & path sanitizer
 │   ├── utils.py                          # IST datetime helpers & frame processors
 │   ├── vector_index.py                   # SciPy cKDTree O(log N) nearest-neighbor index
 │   └── webhook_dispatcher.py             # Asynchronous security webhook dispatcher
-├── tests/                                # Automated unit & integration tests (92 tests)
+├── tests/                                # Automated unit & integration tests (98 tests)
 │   ├── test_api.py                       # 10 tests (REST & WebSocket microservice)
-│   ├── test_composite_enrollment.py      # 9 tests (Apple Face ID wizard & Fréchet centroid)
+│   ├── test_composite_enrollment.py      # 10 tests (Apple Face ID wizard & mean centroid)
 │   ├── test_rtsp_webhooks.py             # 8 tests (RTSP, MOG2 gating & webhooks)
 │   ├── test_antispoof.py                 # 10 tests (EAR blink, FFT moiré & 3D pose)
 │   ├── test_audio.py                     # 5 tests (Offline TTS announcer)
+│   ├── test_liveness_blink.py            # 5 tests (blink freshness & absence reset)
 │   ├── test_enrollment.py                # 11 tests (shared enrollment service)
 │   ├── test_paths.py                     # 6 tests (central path registry)
 │   ├── test_gui.py                       # 5 tests (GUI smoke tests)
@@ -193,10 +194,10 @@ face-recognition-system-version-control/
 | **Computer Vision** | `OpenCV (opencv-python)` | `>=4.8.0` | YuNet DNN, MOG2 motion gating, frame capture |
 | **Deep Metric Learning** | `face-recognition` / `dlib` | `>=1.3.0` | 128-dimensional facial embeddings & landmarks |
 | **Spatial Indexing** | `SciPy (cKDTree)` | `>=1.11.0` | Sub-millisecond $O(\log N)$ nearest-neighbor search |
-| **Security & Crypto** | `cryptography (Fernet)` | `>=42.0.0` | AES-256 template encryption & SHA-256 hash chains |
+| **Security & Crypto** | `cryptography (Fernet)` | `>=42.0.0` | AES-128-CBC + HMAC template encryption & SHA-256 hash chains |
 | **Speech Engine** | `pyttsx3` | `>=2.90` | Offline text-to-speech audio announcements |
 | **Data Science** | `NumPy` / `Pandas` | `NumPy <2.0` | Linear algebra, attendance analysis & CSV exports |
-| **Testing** | `pytest` / `unittest` | Latest | 92 / 92 automated unit & integration tests |
+| **Testing** | `pytest` / `unittest` | Latest | 98 / 98 automated unit & integration tests |
 
 ---
 

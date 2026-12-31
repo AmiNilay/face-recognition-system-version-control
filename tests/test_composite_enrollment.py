@@ -21,6 +21,7 @@ from unittest.mock import MagicMock, patch
 
 from src.composite_enrollment import (
     compute_l2_normalized_composite,
+    compute_mean_composite,
     measure_frame_sharpness,
     CompositeEnrollmentSession,
     render_apple_face_id_hud,
@@ -116,8 +117,19 @@ class TestCompositeEnrollment(unittest.TestCase):
         # Session should now be 100% complete
         self.assertTrue(session.is_completed)
         self.assertIsNotNone(session.composite_embedding)
-        self.assertAlmostEqual(np.linalg.norm(session.composite_embedding), 1.0, places=5)
+        self.assertEqual(session.composite_embedding.shape, (128,))
         self.assertEqual(session.progress_percentage, 100.0)
+
+    def test_mean_composite_stays_on_live_embedding_scale(self):
+        """A genuine live embedding must sit close to its own mean template."""
+        rng = np.random.default_rng(0)
+        base = rng.normal(size=128); base *= 1.4 / np.linalg.norm(base)  # dlib vectors are ~1.4 long
+        poses = [base + rng.normal(scale=0.003, size=128) for _ in range(5)]
+        live = base + rng.normal(scale=0.003, size=128)
+        self.assertLess(np.linalg.norm(live - compute_mean_composite(poses)), 0.1)
+        self.assertGreater(np.linalg.norm(live - compute_l2_normalized_composite(poses)), 0.3)
+        with self.assertRaises(ValueError):
+            compute_mean_composite([])
 
     def test_session_rejects_out_of_range_pose(self):
         """Verify out-of-range head pose does not trigger capture."""
