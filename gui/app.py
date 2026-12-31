@@ -32,6 +32,7 @@ sys.path.append(str(Path(__file__).parent.parent))
 from src.face_recognition_system import FaceRecognitionSystem
 from src.database_manager import DatabaseManager
 from src.audio_announcer import AudioAnnouncer
+from src.enrollment import EnrollmentService, EnrollmentError, NO_FACE, MULTIPLE_FACES
 from src import paths
 from src.reporting import AttendanceReporter
 from src.utils import (
@@ -915,44 +916,18 @@ class FaceRecognitionGUI:
             messagebox.showerror("Error", "No camera frame is currently available. Please wait a moment.")
             return
 
-        import face_recognition
-        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        locations = face_recognition.face_locations(rgb_frame)
-
-        if len(locations) == 0:
-            messagebox.showwarning("No Face Detected", "No face was detected. Please position yourself clearly.")
-            return
-
-        if len(locations) > 1:
-            messagebox.showwarning("Multiple Faces", "Multiple faces detected. Ensure only one person is in view.")
-            return
-
         name = simpledialog.askstring("Enroll Face", "Enter person's name:")
         if name and name.strip():
-            clean_name = name.strip()
-            # Enroll into system
-            encodings = face_recognition.face_encodings(rgb_frame, locations, num_jitters=1)
-            if encodings:
-                os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
-                safe_filename = clean_name.replace(" ", "_")
-                img_file = paths.known_face_file(safe_filename)
-                img_path = paths.known_face_ref(safe_filename)
-
-                pil_img = Image.fromarray(rgb_frame)
-                pil_img.save(img_file, 'JPEG', quality=95)
-
-                self.system.known_face_encodings.append(encodings[0])
-                self.system.known_face_names.append(clean_name)
-                self.system.save_encodings()
-
-                self.db_manager.add_person(clean_name, img_path)
-                self.refresh_faces()
-
-                messagebox.showinfo("Success", f"Enrolled '{clean_name}' successfully.")
-                self.update_status(f"Enrolled: {clean_name}")
-                self.logger.info(f"Enrolled face: {clean_name}")
-            else:
-                messagebox.showerror("Error", "Could not compute biometric encoding.")
+            try:
+                result = EnrollmentService(self.system, self.db_manager).enroll_from_bgr(name, frame)
+            except EnrollmentError as err:
+                title = {NO_FACE: "No Face Detected", MULTIPLE_FACES: "Multiple Faces"}.get(err.code, "Error")
+                messagebox.showwarning(title, err.message)
+                return
+            self.refresh_faces()
+            messagebox.showinfo("Success", f"Enrolled '{result.name}' successfully.")
+            self.update_status(f"Enrolled: {result.name}")
+            self.logger.info(f"Enrolled face: {result.name}")
 
     def open_face_id_wizard(self):
         """Launch the Apple Face ID Multi-Angle Enrollment Wizard modal window."""
@@ -1011,34 +986,17 @@ class FaceRecognitionGUI:
         if file_path:
             name = simpledialog.askstring("Enroll Identity", "Enter person's name:")
             if name and name.strip():
-                clean_name = name.strip()
                 try:
-                    with Image.open(file_path) as pil_img:
-                        rgb_img = pil_img.convert("RGB")
-                        arr = np.array(rgb_img, dtype=np.uint8)
-
-                    import face_recognition
-                    encodings = face_recognition.face_encodings(arr, num_jitters=1)
-
-                    if encodings:
-                        safe_filename = clean_name.replace(" ", "_")
-                        target_path = paths.known_face_ref(safe_filename)
-                        os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
-                        rgb_img.save(paths.known_face_file(safe_filename), "JPEG", quality=95)
-
-                        self.system.known_face_encodings.append(encodings[0])
-                        self.system.known_face_names.append(clean_name)
-                        self.system.save_encodings()
-
-                        self.db_manager.add_person(clean_name, target_path)
-                        self.refresh_faces()
-
-                        messagebox.showinfo("Success", f"Enrolled '{clean_name}' from file.")
-                        self.update_status(f"Enrolled: {clean_name}")
-                    else:
-                        messagebox.showerror("Error", "No recognizable face found in selected image.")
+                    result = EnrollmentService(self.system, self.db_manager).enroll_from_image_file(name, file_path)
+                except EnrollmentError as err:
+                    messagebox.showerror("Error", err.message)
+                    return
                 except Exception as err:
                     messagebox.showerror("Error", f"Failed to process image: {err}")
+                    return
+                self.refresh_faces()
+                messagebox.showinfo("Success", f"Enrolled '{result.name}' from file.")
+                self.update_status(f"Enrolled: {result.name}")
 
     def remove_face(self):
         """Delete selected identity from enrolled faces."""

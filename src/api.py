@@ -42,7 +42,10 @@ from pydantic import BaseModel, Field
 from src.face_recognition_system import FaceRecognitionSystem
 from src.database_manager import DatabaseManager
 from src.reporting import AttendanceReporter
-from src.security import SecurityManager
+from src.enrollment import (
+    EnrollmentService, EnrollmentError,
+    INVALID_NAME, NO_FACE, MULTIPLE_FACES, ENCODING_FAILED, INVALID_EMBEDDING, SAVE_FAILED,
+)
 from src import paths
 from src.composite_enrollment import compute_l2_normalized_composite
 from src.utils import format_ist_timestamp, get_ist_date_string, load_config
@@ -242,6 +245,17 @@ def decode_base64_image(base64_string: str) -> np.ndarray:
 # Core FastAPI Application Factory
 # ---------------------------------------------------------------------------
 
+# HTTP status for each enrollment failure code (shared by single and composite enrollment)
+_ENROLL_STATUS = {
+    INVALID_NAME: 400,
+    NO_FACE: 422,
+    MULTIPLE_FACES: 422,
+    INVALID_EMBEDDING: 422,
+    ENCODING_FAILED: 500,
+    SAVE_FAILED: 500,
+}
+
+
 def create_app(system: Optional[FaceRecognitionSystem] = None,
                db_manager: Optional[DatabaseManager] = None) -> FastAPI:
     """
@@ -436,65 +450,20 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
 
     # Internal enrollment helper shared by JSON and multipart endpoints
     def _execute_enrollment(name: str, bgr_image: np.ndarray) -> EnrollResponse:
-        clean_name = SecurityManager.sanitize_identity_name(name)
-        if not clean_name or clean_name == "Unknown":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid identity name. Only alphanumeric characters, spaces, and hyphens are permitted. Cannot enroll 'Unknown'."
-            )
-
         sys_instance: FaceRecognitionSystem = app.state.system
         db: DatabaseManager = app.state.db_manager
 
-        rgb_frame = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2RGB)
-        temp_locations = sys_instance.detector.detect_faces(rgb_frame)
-
-        if not temp_locations:
-            raise HTTPException(
-                status_code=422,
-                detail="No human face detected in provided image. Please provide a clear frontal portrait."
-            )
-
-        if len(temp_locations) > 1:
-            raise HTTPException(
-                status_code=422,
-                detail=f"Multiple faces ({len(temp_locations)}) detected. Enrollment image must contain exactly one face."
-            )
-
-        encodings = sys_instance.encoder.encode_faces(rgb_frame, temp_locations)
-        if not encodings:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Failed to generate 128-dimensional biometric embedding."
-            )
-
-        # Persist reference portrait in known_faces/
-        safe_filename = clean_name.replace(" ", "_")
-        known_faces_dir = paths.KNOWN_FACES_DIR
-        known_faces_dir.mkdir(parents=True, exist_ok=True)
-        target_path = known_faces_dir / f"{safe_filename}.jpg"
-
-        pil_img = Image.fromarray(rgb_frame.astype(np.uint8))
-        pil_img.save(str(target_path), 'JPEG', quality=95)
-
-        # Update in-memory encodings and rebuild spatial index
-        sys_instance.known_face_encodings.append(encodings[0])
-        sys_instance.known_face_names.append(clean_name)
-        sys_instance.save_encodings()
-
-        # Record enrollment in relational database
-        if db is not None:
-            try:
-                db.add_person(clean_name, paths.known_face_ref(safe_filename))
-            except Exception:
-                pass
+        try:
+            result = EnrollmentService(sys_instance, db).enroll_from_bgr(name, bgr_image)
+        except EnrollmentError as err:
+            raise HTTPException(status_code=_ENROLL_STATUS.get(err.code, 500), detail=err.message)
 
         return EnrollResponse(
             success=True,
-            message=f"Identity '{clean_name}' successfully enrolled into biometric database.",
-            name=clean_name,
+            message=f"Identity '{result.name}' successfully enrolled into biometric database.",
+            name=result.name,
             enrolled_at_ist=format_ist_timestamp(),
-            total_enrolled=len(sys_instance.known_face_names)
+            total_enrolled=result.total_enrolled
         )
 
     @app.post("/api/v1/enroll", response_model=EnrollResponse, tags=["Biometrics"],
@@ -527,12 +496,10 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
         Enroll an identity using multiple face angles (e.g. Frontal, Left, Right, Up, Down).
         Extracts 128-d embeddings for each angle and synthesizes an L2-normalized composite vector.
         """
-        clean_name = SecurityManager.sanitize_identity_name(payload.name)
-        if not clean_name or clean_name == "Unknown":
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid identity name. Only alphanumeric characters are allowed. Cannot enroll 'Unknown'."
-            )
+        try:
+            clean_name = EnrollmentService.clean_name(payload.name)
+        except EnrollmentError as err:
+            raise HTTPException(status_code=_ENROLL_STATUS.get(err.code, 500), detail=err.message)
 
         sys_instance: FaceRecognitionSystem = app.state.system
         db: DatabaseManager = app.state.db_manager
@@ -575,13 +542,7 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
                 detail="Failed to save composite biometric embedding."
             )
 
-        safe_filename = clean_name.replace(" ", "_")
-        target_path = paths.known_face_ref(safe_filename)
-        if db is not None:
-            try:
-                db.add_person(clean_name, target_path)
-            except Exception:
-                pass
+        EnrollmentService(sys_instance, db).record_in_database(clean_name)
 
         return EnrollResponse(
             success=True,

@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/OpenCV-YuNet_DNN-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV">
-  <img src="https://img.shields.io/badge/Tests-81%2F81_Passing-success?style=for-the-badge" alt="Tests 81/81 Passing">
+  <img src="https://img.shields.io/badge/Tests-92%2F92_Passing-success?style=for-the-badge" alt="Tests 92/92 Passing">
   <img src="https://img.shields.io/badge/License-MIT-41AD48?style=for-the-badge" alt="License">
 </p>
 
@@ -58,7 +58,7 @@
 - Automated Indian Standard Time (IST, UTC+05:30) logging with Apple-styled executive HTML dashboards and CSV exports.
 
 ### 9. 🧪 100% Passing Automated Test Suite
-- Comprehensive pytest suite with **81 / 81 unit tests passing** across API, Face ID wizard, RTSP streaming, anti-spoofing, reporting, paths, and encryption.
+- Comprehensive pytest suite with **92 / 92 unit tests passing** across API, Face ID wizard, RTSP streaming, anti-spoofing, reporting, paths, and encryption.
 
 ---
 
@@ -99,7 +99,7 @@ pip install -r requirements.txt
 pip install -e .
 frs --gui            # same as: python main.py --gui
 
-# 3. Verify complete unit test suite (81 tests)
+# 3. Verify complete unit test suite (92 tests)
 python -m unittest discover tests -p "test_*.py"
 ```
 
@@ -135,6 +135,7 @@ face-recognition-system-version-control/
 │   ├── audio_announcer.py                # Offline TTS voice synthesizer (pyttsx3)
 │   ├── composite_enrollment.py           # Apple Face ID Fréchet centroid synthesizer
 │   ├── database_manager.py               # SQLite schema & tamper-evident audit ledger
+│   ├── enrollment.py                     # Shared enrollment service (API, GUI, CLI wizard)
 │   ├── face_detector.py                  # OpenCV YuNet DNN & HOG detection abstractions
 │   ├── face_encoder.py                   # 128-d metric vector computation
 │   ├── face_recognition_system.py        # Central unified recognition engine
@@ -145,12 +146,13 @@ face-recognition-system-version-control/
 │   ├── utils.py                          # IST datetime helpers & frame processors
 │   ├── vector_index.py                   # SciPy cKDTree O(log N) nearest-neighbor index
 │   └── webhook_dispatcher.py             # Asynchronous security webhook dispatcher
-├── tests/                                # Automated unit & integration tests (81 tests)
+├── tests/                                # Automated unit & integration tests (92 tests)
 │   ├── test_api.py                       # 10 tests (REST & WebSocket microservice)
 │   ├── test_composite_enrollment.py      # 9 tests (Apple Face ID wizard & Fréchet centroid)
 │   ├── test_rtsp_webhooks.py             # 8 tests (RTSP, MOG2 gating & webhooks)
 │   ├── test_antispoof.py                 # 10 tests (EAR blink, FFT moiré & 3D pose)
 │   ├── test_audio.py                     # 5 tests (Offline TTS announcer)
+│   ├── test_enrollment.py                # 11 tests (shared enrollment service)
 │   ├── test_paths.py                     # 6 tests (central path registry)
 │   ├── test_gui.py                       # 5 tests (GUI smoke tests)
 │   ├── test_reporting.py                 # 3 tests (Attendance reports & CSV exports)
@@ -190,7 +192,7 @@ face-recognition-system-version-control/
 | **Security & Crypto** | `cryptography (Fernet)` | `>=42.0.0` | AES-256 template encryption & SHA-256 hash chains |
 | **Speech Engine** | `pyttsx3` | `>=2.90` | Offline text-to-speech audio announcements |
 | **Data Science** | `NumPy` / `Pandas` | `NumPy <2.0` | Linear algebra, attendance analysis & CSV exports |
-| **Testing** | `pytest` / `unittest` | Latest | 81 / 81 automated unit & integration tests |
+| **Testing** | `pytest` / `unittest` | Latest | 92 / 92 automated unit & integration tests |
 
 ---
 
