@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "face-recognition-system"
+version = "2.1.0"
+description = "Enterprise face recognition and access-control platform with anti-spoofing, Face ID-style enrollment, FastAPI microservice and RTSP streaming."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nilay Naha" }]
+# Single source of truth for dependencies stays in requirements.txt.
+dynamic = ["dependencies"]
+
+[project.urls]
+Repository = "https://github.com/AmiNilay/face-recognition-system-version-control"
+
+[project.scripts]
+# `frs` is the same entry point as `python main.py` (--gui, --api, --rtsp, ...).
+frs = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*", "gui", "gui.*"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }

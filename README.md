@@ -95,6 +95,10 @@ python -m venv --system-site-packages .venv
 # 2. Install dependencies
 pip install -r requirements.txt
 
+# 2b. (Optional) Install the project in editable mode to get the `frs` command
+pip install -e .
+frs --gui            # same as: python main.py --gui
+
 # 3. Verify complete unit test suite (81 tests)
 python -m unittest discover tests -p "test_*.py"
 ```
@@ -153,6 +157,7 @@ face-recognition-system-version-control/
 │   ├── test_detection.py                 # 8 tests (YuNet & HOG detection)
 │   ├── test_recognition.py               # 10 tests (Face encoder & identification)
 │   └── test_security.py                  # 7 tests (Encryption, sanitization & SQLite audit ledger)
+├── pyproject.toml                        # Packaging metadata & `frs` console entry point
 ├── main.py                               # Central CLI/GUI/API runtime entry point
 ├── README.md                             # Repository README (this file)
 ├── requirements.txt                      # Managed Python dependencies
