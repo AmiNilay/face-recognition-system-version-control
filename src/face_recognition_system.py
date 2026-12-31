@@ -27,6 +27,7 @@ from src.face_detector import FaceDetector
 from src.face_encoder import FaceEncoder
 from src.anti_spoofing import AntiSpoofEngine, LivenessResult
 from src.security import SecurityManager
+from src.enrollment import EnrollmentService, EnrollmentError
 from src.vector_index import VectorIndex
 from src.motion_detector import MotionDetector
 from src.webhook_dispatcher import WebhookDispatcher, SecurityEventType
@@ -154,13 +155,16 @@ class FaceRecognitionSystem:
             except Exception as err:
                 print(f"[ERROR] Failed to load {filename}: {err}")
 
-        # Sync modular encoder and vector index
-        self.encoder.known_encodings = list(self.known_face_encodings)
-        self.encoder.known_names = list(self.known_face_names)
-        self.vector_index.build(self.known_face_encodings, self.known_face_names)
+        self.refresh_index()
 
         print(f"\n[INFO] Total enrolled identities: {len(self.known_face_names)}")
         return len(self.known_face_names) > 0
+
+    def refresh_index(self):
+        """Sync the modular encoder and spatial vector index with the enrolled identity lists."""
+        self.encoder.known_encodings = list(self.known_face_encodings)
+        self.encoder.known_names = list(self.known_face_names)
+        self.vector_index.build(self.known_face_encodings, self.known_face_names)
 
     def save_encodings(self, filename: Optional[str] = None):
         """
@@ -478,27 +482,15 @@ class FaceRecognitionSystem:
             print("[ERROR] Invalid name. Only alphanumeric characters are allowed.")
             return
 
-        safe_filename = clean_name.replace(" ", "_")
-        target_path = str(paths.known_face_file(safe_filename))
-        os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
-
-        # Save reference portrait
-        pil_img = Image.fromarray(rgb_frame.astype(np.uint8))
-        pil_img.save(target_path, 'JPEG', quality=95)
-
-        # Compute embedding and enroll
-        encodings = self.encoder.encode_faces(rgb_frame, temp_locations)
-        if encodings:
-            self.known_face_encodings.append(encodings[0])
-            self.known_face_names.append(clean_name)
-            self.save_encodings()
-            print(f"[SUCCESS] Enrolled {clean_name} into known faces directory.")
-        else:
-            print("[ERROR] Could not compute face encoding.")
+        try:
+            result = EnrollmentService(self).enroll_from_rgb(clean_name, rgb_frame)
+            print(f"[SUCCESS] Enrolled {result.name} into known faces directory.")
+        except EnrollmentError as err:
+            print(f"[ERROR] {err.message}")
 
     def add_face_from_frame(self, frame: np.ndarray, name: str) -> bool:
         """
-        Add a face from a camera frame programmatically.
+        Add a face from a camera frame programmatically (frame must contain exactly one face).
 
         Args:
             frame (np.ndarray): Video frame array in BGR format.
@@ -507,26 +499,11 @@ class FaceRecognitionSystem:
         Returns:
             bool: True if enrolled successfully; False otherwise.
         """
-        clean_name = sanitize_identity_name(name)
-        if not clean_name:
-            return False
-
-        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        encodings = self.encoder.encode_faces(rgb_frame, self.detector.detect_faces(rgb_frame))
-
-        if encodings:
-            safe_name = clean_name.replace(" ", "_")
-            os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
-            filename = str(paths.known_face_file(safe_name))
-
-            pil_img = Image.fromarray(rgb_frame.astype(np.uint8))
-            pil_img.save(filename, 'JPEG', quality=95)
-
-            self.known_face_encodings.append(encodings[0])
-            self.known_face_names.append(clean_name)
-            self.save_encodings()
+        try:
+            EnrollmentService(self).enroll_from_bgr(name, frame)
             return True
-        return False
+        except EnrollmentError:
+            return False
 
     def add_face_from_image(self, image_path: str, name: str) -> bool:
         """
@@ -539,30 +516,12 @@ class FaceRecognitionSystem:
         Returns:
             bool: True if enrolled successfully; False otherwise.
         """
-        clean_name = sanitize_identity_name(name)
-        if not clean_name:
-            return False
-
         try:
-            with Image.open(image_path) as pil_img:
-                rgb_img = pil_img.convert('RGB')
-                arr = np.array(rgb_img, dtype=np.uint8)
-
-            encoding = self.encoder.encode_face(arr)
-            if encoding is not None:
-                safe_name = clean_name.replace(" ", "_")
-                os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
-                filename = str(paths.known_face_file(safe_name))
-
-                rgb_img.save(filename, 'JPEG', quality=95)
-
-                self.known_face_encodings.append(encoding)
-                self.known_face_names.append(clean_name)
-                self.save_encodings()
-                return True
-        except Exception as err:
-            print(f"[ERROR] Could not enroll from {image_path}: {err}")
-        return False
+            EnrollmentService(self).enroll_from_image_file(name, image_path)
+            return True
+        except EnrollmentError as err:
+            print(f"[ERROR] Could not enroll from {image_path}: {err.message}")
+            return False
 
     def enroll_composite_identity(
         self,
@@ -572,51 +531,20 @@ class FaceRecognitionSystem:
     ) -> bool:
         """
         Enroll an identity using a multi-angle composite embedding (Apple Face ID mode).
-        
+
         Args:
             name (str): Person's full name.
             composite_embedding (np.ndarray): 128-d L2-normalized composite embedding.
-            reference_portrait (np.ndarray, optional): Reference image in BGR or RGB format.
-            
+            reference_portrait (np.ndarray, optional): Reference image in BGR format.
+
         Returns:
             bool: True if enrolled and saved successfully; False otherwise.
         """
-        clean_name = sanitize_identity_name(name)
-        if not clean_name or clean_name == "Unknown":
-            return False
-
-        if composite_embedding is None or len(composite_embedding) != 128:
-            return False
-
         try:
-            safe_name = clean_name.replace(" ", "_")
-            os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
-            filename = str(paths.known_face_file(safe_name))
-
-            # Save reference image if supplied
-            if reference_portrait is not None and reference_portrait.size > 0:
-                # Ensure RGB format for Pillow saving
-                if len(reference_portrait.shape) == 3 and reference_portrait.shape[2] == 3:
-                    # Check if BGR; assume OpenCV BGR input
-                    rgb_frame = cv2.cvtColor(reference_portrait, cv2.COLOR_BGR2RGB)
-                else:
-                    rgb_frame = reference_portrait
-                pil_img = Image.fromarray(rgb_frame.astype(np.uint8))
-                pil_img.save(filename, 'JPEG', quality=95)
-
-            # Check if identity already exists and update, or append new
-            if clean_name in self.known_face_names:
-                idx = self.known_face_names.index(clean_name)
-                self.known_face_encodings[idx] = np.array(composite_embedding, dtype=np.float64)
-            else:
-                self.known_face_names.append(clean_name)
-                self.known_face_encodings.append(np.array(composite_embedding, dtype=np.float64))
-
-            # Persist encrypted encodings and rebuild spatial KD-tree index
-            self.save_encodings()
+            EnrollmentService(self).enroll_composite(name, composite_embedding, reference_portrait)
             return True
-        except Exception as err:
-            print(f"[ERROR] Failed to enroll composite identity '{name}': {err}")
+        except EnrollmentError as err:
+            print(f"[ERROR] Failed to enroll composite identity '{name}': {err.message}")
             return False
 
     def remove_face(self, name: str) -> bool:

@@ -29,7 +29,7 @@ from src.composite_enrollment import (
     FaceIDAngle
 )
 from src.security import SecurityManager
-from src import paths
+from src.enrollment import EnrollmentService, EnrollmentError
 from src.utils import format_ist_timestamp
 
 
@@ -287,22 +287,15 @@ class FaceIDWizardModal(tk.Toplevel):
         composite_vec = self.session.composite_embedding
         composite_card = self.session.generate_composite_portrait()
 
-        # Update FaceRecognitionSystem
-        self.system.enroll_composite_identity(
-            name=self.identity_name,
-            composite_embedding=composite_vec,
-            reference_portrait=composite_card
-        )
+        # Update FaceRecognitionSystem and SQLite database through the shared service
+        try:
+            EnrollmentService(self.system, self.db).enroll_composite(
+                self.identity_name, composite_vec, composite_card
+            )
+            self.success = True
+        except EnrollmentError:
+            self.success = False
 
-        # Update SQLite database
-        safe_name = self.identity_name.replace(" ", "_")
-        if self.db:
-            try:
-                self.db.add_person(self.identity_name, paths.known_face_ref(safe_name))
-            except Exception:
-                pass
-
-        self.success = True
         time.sleep(1.2)
         self.after(0, self._finish_and_close)
 

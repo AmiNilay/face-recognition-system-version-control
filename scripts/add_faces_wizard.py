@@ -33,7 +33,7 @@ from src.composite_enrollment import (
     ENROLLMENT_STEPS
 )
 from src.security import SecurityManager
-from src import paths
+from src.enrollment import EnrollmentService, EnrollmentError
 from src.utils import format_ist_timestamp, load_config
 
 
@@ -154,15 +154,11 @@ def run_face_id_wizard(name: str = "", video_source: int = 0):
                 print("\n[SUCCESS] All 5 multi-angle poses successfully captured!")
                 print(f"[COMPOSITE] Synthesized L2-normalized 128-d composite vector (Norm: {np.linalg.norm(composite_vec):.4f})")
 
-                system.enroll_composite_identity(
-                    name=name,
-                    composite_embedding=composite_vec,
-                    reference_portrait=composite_card
-                )
-
-                safe_name = name.replace(" ", "_")
-                db.add_person(name, paths.known_face_ref(safe_name))
-                print(f"[SAVED] Identity '{name}' successfully enrolled with multi-angle composite embedding.")
+                try:
+                    EnrollmentService(system, db).enroll_composite(name, composite_vec, composite_card)
+                    print(f"[SAVED] Identity '{name}' successfully enrolled with multi-angle composite embedding.")
+                except EnrollmentError as err:
+                    print(f"[ERROR] Enrollment failed: {err.message}")
 
                 # Render final congratulatory frame for 2.5 seconds
                 congrats_frame = display_frame.copy()
