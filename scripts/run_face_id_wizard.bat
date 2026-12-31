@@ -12,9 +12,9 @@ echo Launching guided multi-angle enrollment (Frontal, Left, Right, Up, Down)...
 echo.
 
 if exist .venv\Scripts\python.exe (
-    .venv\Scripts\python.exe add_faces_wizard.py
+    .venv\Scripts\python.exe scripts\add_faces_wizard.py
 ) else (
-    python add_faces_wizard.py
+    python scripts\add_faces_wizard.py
 )
 
 pause

@@ -11,9 +11,13 @@ Timestamps and date records follow Indian Standard Time (IST).
 import os
 import sys
 import re
+from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
+# Ensure the project root (parent of scripts/) is importable
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from src.utils import get_ist_filename_timestamp, format_ist_timestamp
 from src.security import SecurityManager
 from src import paths

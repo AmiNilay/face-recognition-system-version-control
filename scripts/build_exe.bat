@@ -93,8 +93,8 @@ if exist "models" (
     xcopy /e /i /y "models\*" "dist\FaceRecognitionSystem\models\" 2>nul
 )
 copy README.md "dist\FaceRecognitionSystem\" 2>nul
-copy add_faces.py "dist\FaceRecognitionSystem\" 2>nul
-copy add_faces_wizard.py "dist\FaceRecognitionSystem\" 2>nul
+copy scripts\add_faces.py "dist\FaceRecognitionSystem\" 2>nul
+copy scripts\add_faces_wizard.py "dist\FaceRecognitionSystem\" 2>nul
 copy scripts\run_gui.bat "dist\FaceRecognitionSystem\" 2>nul
 copy scripts\run_api.bat "dist\FaceRecognitionSystem\" 2>nul
 copy scripts\run_face_id_wizard.bat "dist\FaceRecognitionSystem\" 2>nul

@@ -36,7 +36,7 @@ This directory stores reference images for registered persons recognized by the 
 
 ### Option 2: Via CLI Script
 ```bash
-python add_faces.py
+python scripts/add_faces.py
 ```
 Follow the interactive prompt to position your face and press **SPACE** to capture.
 

@@ -58,7 +58,7 @@ Lightweight console interface ideal for low-power hardware or headless environme
 
 ### Method B: Live Camera Enrollment (CLI)
 ```bash
-python add_faces.py
+python scripts/add_faces.py
 ```
 * Enter person's name.
 * Position face in box.
@@ -90,8 +90,8 @@ The application automatically records recognition events in SQLite (`data/databa
 | `Q` | CLI Window | Quit application |
 | `S` | CLI Window | Save instant screenshot to `captured_images/` |
 | `C` | CLI Window | Enroll new face live |
-| `SPACE` | `add_faces.py` | Capture reference photo |
-| `ESC` | `add_faces.py` | Cancel enrollment |
+| `SPACE` | `scripts/add_faces.py` | Capture reference photo |
+| `ESC` | `scripts/add_faces.py` | Cancel enrollment |
 
 ---
 
@@ -203,7 +203,7 @@ The system supports **multi-angle composite facial enrollment** modeled after Ap
 #### 2. From Dedicated CLI Launcher
 ```bash
 # Launch interactive console wizard
-python add_faces_wizard.py --name "Nilay Naha"
+python scripts/add_faces_wizard.py --name "Nilay Naha"
 
 # Or double-click the Windows batch launcher
 scripts\run_face_id_wizard.bat

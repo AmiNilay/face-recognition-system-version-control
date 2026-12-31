@@ -85,7 +85,7 @@ def main():
 
         if len(system.known_face_names) == 0:
             print("\n[ERROR] No enrolled faces found!")
-            print("Please run: python add_faces.py to enroll faces first, or drop photos into known_faces/")
+            print("Please run: python scripts/add_faces.py to enroll faces first, or drop photos into known_faces/")
             return
 
         print(f"\n[OK] Loaded {len(system.known_face_names)} enrolled identities.")

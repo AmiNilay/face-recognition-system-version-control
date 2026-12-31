@@ -27,7 +27,7 @@
 ### 2. 📱 Apple Face ID Multi-Angle Guided Enrollment Wizard
 - **Interactive 36-Segment Circular HUD:** Visual progress ring guiding the user through 5 geometric poses: Frontal, Left (Yaw -25°), Right (Yaw +25°), Up (Pitch +18°), and Down (Pitch -18°).
 - **$L_2$-Normalized Fréchet Centroid Vectors:** Combines multi-angle embeddings into a single composite representation guaranteeing $\|\mathbf{e}_{\text{composite}}\|_2 = 1.0$.
-- **Instant Launchers:** Run via `scripts\run_face_id_wizard.bat` or `python add_faces_wizard.py`.
+- **Instant Launchers:** Run via `scripts\run_face_id_wizard.bat` or `python scripts/add_faces_wizard.py`.
 
 ### 3. ⚡ $O(\log N)$ Spatial Indexing & 60+ FPS YuNet DNN
 - **SciPy `cKDTree` Nearest-Neighbor Index:** Sub-millisecond vector retrieval across 10,000+ registered identities, eliminating legacy $O(N)$ linear search lag.
@@ -134,6 +134,7 @@ face-recognition-system-version-control/
 │   ├── face_detector.py                  # OpenCV YuNet DNN & HOG detection abstractions
 │   ├── face_encoder.py                   # 128-d metric vector computation
 │   ├── face_recognition_system.py        # Central unified recognition engine
+│   ├── paths.py                          # Single source of truth for on-disk locations
 │   ├── motion_detector.py                # OpenCV MOG2 background motion gating
 │   ├── rtsp_stream.py                    # Threaded zero-latency RTSP camera reader
 │   ├── security.py                       # AES-256 Fernet encryption & path sanitizer
@@ -151,8 +152,6 @@ face-recognition-system-version-control/
 │   ├── test_detection.py                 # 6 tests (YuNet & HOG detection)
 │   ├── test_recognition.py               # 6 tests (Face encoder & identification)
 │   └── test_security.py                  # Encryption, sanitization & SQLite audit ledger
-├── add_faces_wizard.py                   # Dedicated Face ID wizard CLI
-├── add_faces.py                          # Standard webcam enrollment CLI
 ├── main.py                               # Central CLI/GUI/API runtime entry point
 ├── README.md                             # Repository README (this file)
 ├── requirements.txt                      # Managed Python dependencies
@@ -164,6 +163,9 @@ face-recognition-system-version-control/
 │   ├── run_face_id_wizard.bat            # 1-click Apple Face ID enrollment launcher
 │   ├── run_gui.bat                       # 1-click Desktop GUI launcher
 │   ├── run_rtsp_stream.bat               # 1-click RTSP IP camera streaming launcher
+│   ├── add_faces.py                      # Standard webcam enrollment CLI
+│   ├── add_faces_wizard.py               # Dedicated Face ID wizard CLI
+│   ├── fix_images.py                     # Normalizes images in known_faces/
 │   └── update_docx.py                    # Regenerates the Word manual
 └── LICENSE                               # MIT License
 ```

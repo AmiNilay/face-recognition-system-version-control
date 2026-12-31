@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 
 # Ensure project root in module search path
-sys.path.append(str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.face_recognition_system import FaceRecognitionSystem
 from src.database_manager import DatabaseManager
