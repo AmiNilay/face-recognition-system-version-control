@@ -1,4 +1,7 @@
 @echo off
+setlocal
+cd /d "%~dp0"
+if exist "..\main.py" cd /d ".."
 title Biometric Face Recognition - FastAPI Edge Microservice
 echo ====================================================================
 echo      BIOMETRIC FACE RECOGNITION SYSTEM - EDGE MICROSERVICE

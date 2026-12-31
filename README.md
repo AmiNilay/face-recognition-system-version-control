@@ -27,7 +27,7 @@
 ### 2. 📱 Apple Face ID Multi-Angle Guided Enrollment Wizard
 - **Interactive 36-Segment Circular HUD:** Visual progress ring guiding the user through 5 geometric poses: Frontal, Left (Yaw -25°), Right (Yaw +25°), Up (Pitch +18°), and Down (Pitch -18°).
 - **$L_2$-Normalized Fréchet Centroid Vectors:** Combines multi-angle embeddings into a single composite representation guaranteeing $\|\mathbf{e}_{\text{composite}}\|_2 = 1.0$.
-- **Instant Launchers:** Run via `run_face_id_wizard.bat` or `python add_faces_wizard.py`.
+- **Instant Launchers:** Run via `scripts\run_face_id_wizard.bat` or `python add_faces_wizard.py`.
 
 ### 3. ⚡ $O(\log N)$ Spatial Indexing & 60+ FPS YuNet DNN
 - **SciPy `cKDTree` Nearest-Neighbor Index:** Sub-millisecond vector retrieval across 10,000+ registered identities, eliminating legacy $O(N)$ linear search lag.
@@ -38,13 +38,13 @@
 - **Interactive OpenAPI Documentation:** Live Swagger UI at `http://localhost:8000/docs` and ReDoc at `/redoc`.
 - **WebSocket Video Stream:** Real-time bi-directional streaming endpoint `/ws/stream` for live web browser inspection and event notification.
 - **REST Endpoints:** `/api/v1/recognize`, `/api/v1/enroll`, `/api/v1/enroll/composite`, `/api/v1/liveness`, `/api/v1/health`, `/api/v1/history`, `/api/v1/webhooks`.
-- **Instant Launcher:** Run via `run_api.bat` or `python main.py --api --port 8000`.
+- **Instant Launcher:** Run via `scripts\run_api.bat` or `python main.py --api --port 8000`.
 
 ### 5. 📹 RTSP IP Camera Streaming & MOG2 Motion Power-Saving
 - **Threaded Buffer-Drop Streamer:** Dedicated background frame grabber enforcing `CAP_PROP_BUFFERSIZE = 1` for zero latency and auto-reconnect backoff.
 - **OpenCV MOG2 Motion Gating:** Background subtraction gating suppresses recognition compute by **>90%** during static scenes, waking up only upon motion.
 - **Security Webhooks:** Non-blocking asynchronous HTTP POST dispatcher alerting external access relays, Slack channels, or Discord webhooks.
-- **Instant Launcher:** Run via `run_rtsp_stream.bat` or `python main.py --rtsp "<URL>" --motion`.
+- **Instant Launcher:** Run via `scripts\run_rtsp_stream.bat` or `python main.py --rtsp "<URL>" --motion`.
 
 ### 6. 🔒 Cryptographic Hardening & Audit Integrity
 - **AES-256 Fernet Template Encryption:** Biometric embeddings encrypted at rest (`.dat`), preventing template extraction.
@@ -66,11 +66,11 @@
 
 | Launcher Batch File | Description | Execution Command |
 | :--- | :--- | :--- |
-| **`run_gui.bat`** | Launches Desktop Dark GUI with HUD & Voice Greeting | `run_gui.bat` |
-| **`run_api.bat`** | Starts FastAPI Microservice on `http://localhost:8000` | `run_api.bat` |
-| **`run_face_id_wizard.bat`** | Launches Apple Face ID 36-Segment Enrollment Wizard | `run_face_id_wizard.bat` |
-| **`run_rtsp_stream.bat`** | Starts RTSP IP Camera Streaming with Motion Gating | `run_rtsp_stream.bat` |
-| **`run_cli.bat`** | Headless CLI Recognition Mode | `run_cli.bat` |
+| **`scripts\run_gui.bat`** | Launches Desktop Dark GUI with HUD & Voice Greeting | `scripts\run_gui.bat` |
+| **`scripts\run_api.bat`** | Starts FastAPI Microservice on `http://localhost:8000` | `scripts\run_api.bat` |
+| **`scripts\run_face_id_wizard.bat`** | Launches Apple Face ID 36-Segment Enrollment Wizard | `scripts\run_face_id_wizard.bat` |
+| **`scripts\run_rtsp_stream.bat`** | Starts RTSP IP Camera Streaming with Motion Gating | `scripts\run_rtsp_stream.bat` |
+| **`scripts\run_cli.bat`** | Headless CLI Recognition Mode | `scripts\run_cli.bat` |
 
 ---
 
@@ -83,7 +83,7 @@ git clone https://github.com/AmiNilay/face-recognition-system-version-control.gi
 cd face-recognition-system-version-control
 
 # 2. Run automated installer
-./INSTALL.bat
+scripts\INSTALL.bat
 ```
 
 ### Manual Setup
@@ -108,8 +108,7 @@ face-recognition-system-version-control/
 ├── .venv/                                # Isolated virtual environment
 ├── captured_images/                      # Frame snapshots & spoof alert photos
 ├── config/                               # Central configuration
-│   ├── config.yaml                       # Liveness, RTSP, and vector index settings
-│   └── settings.json
+│   └── config.yaml                       # Liveness, RTSP, and vector index settings
 ├── data/                                 # Runtime databases and logs
 │   ├── database.db                       # SQLite attendance & face log
 │   ├── face_encodings.dat                # Encrypted biometric vector store
@@ -118,7 +117,8 @@ face-recognition-system-version-control/
 │   ├── README.md                         # Documentation portal
 │   ├── API.md                            # Comprehensive REST API & class reference
 │   ├── USER_GUIDE.md                     # Operator handbook
-│   └── SYSTEM_AUDIT_AND_ROADMAP.md       # Security audit & development history
+│   ├── SYSTEM_AUDIT_AND_ROADMAP.md       # Security audit & development history
+│   └── Face Recognition System DOC.docx  # 2026 Enterprise Technical Specification (Word)
 ├── gui/                                  # GUI package
 │   ├── app.py                            # Modern Dark Tkinter desktop application
 │   ├── face_id_wizard.py                 # Apple Face ID 36-segment HUD enrollment wizard
@@ -136,7 +136,7 @@ face-recognition-system-version-control/
 │   ├── face_recognition_system.py        # Central unified recognition engine
 │   ├── motion_detector.py                # OpenCV MOG2 background motion gating
 │   ├── rtsp_stream.py                    # Threaded zero-latency RTSP camera reader
-│   ├── security_manager.py               # AES-256 Fernet encryption & path sanitizer
+│   ├── security.py                       # AES-256 Fernet encryption & path sanitizer
 │   ├── utils.py                          # IST datetime helpers & frame processors
 │   ├── vector_index.py                   # SciPy cKDTree O(log N) nearest-neighbor index
 │   └── webhook_dispatcher.py             # Asynchronous security webhook dispatcher
@@ -145,22 +145,27 @@ face-recognition-system-version-control/
 │   ├── test_composite_enrollment.py      # 9 tests (Apple Face ID wizard & Fréchet centroid)
 │   ├── test_rtsp_webhooks.py             # 8 tests (RTSP, MOG2 gating & webhooks)
 │   ├── test_antispoof.py                 # 12 tests (EAR blink, FFT moiré & 3D pose)
-│   ├── test_vector_index.py              # 8 tests (cKDTree spatial indexing)
-│   ├── test_security_audit.py            # 7 tests (AES Fernet & SHA-256 audit)
+│   ├── test_audio.py                     # Offline TTS announcer
+│   ├── test_gui.py                       # GUI smoke tests
+│   ├── test_reporting.py                 # Attendance reports & CSV exports
 │   ├── test_detection.py                 # 6 tests (YuNet & HOG detection)
 │   ├── test_recognition.py               # 6 tests (Face encoder & identification)
-│   └── test_security.py                  # 8 tests (Sanitization & SQLite ledger)
+│   └── test_security.py                  # Encryption, sanitization & SQLite audit ledger
 ├── add_faces_wizard.py                   # Dedicated Face ID wizard CLI
 ├── add_faces.py                          # Standard webcam enrollment CLI
-├── Face Recognition System DOC.docx      # 2026 Enterprise Technical Specification (Word)
-├── INSTALL.bat                           # Automated Windows environment installer
 ├── main.py                               # Central CLI/GUI/API runtime entry point
 ├── README.md                             # Repository README (this file)
 ├── requirements.txt                      # Managed Python dependencies
-├── run_api.bat                           # 1-click FastAPI launcher (:8000)
-├── run_face_id_wizard.bat                # 1-click Apple Face ID enrollment launcher
-├── run_gui.bat                           # 1-click Desktop GUI launcher
-└── run_rtsp_stream.bat                   # 1-click RTSP IP camera streaming launcher
+├── scripts/                              # Launchers & build tooling
+│   ├── INSTALL.bat                       # Automated Windows environment installer
+│   ├── build_exe.bat                     # PyInstaller build
+│   ├── run_api.bat                       # 1-click FastAPI launcher (:8000)
+│   ├── run_cli.bat                       # Headless CLI launcher
+│   ├── run_face_id_wizard.bat            # 1-click Apple Face ID enrollment launcher
+│   ├── run_gui.bat                       # 1-click Desktop GUI launcher
+│   ├── run_rtsp_stream.bat               # 1-click RTSP IP camera streaming launcher
+│   └── update_docx.py                    # Regenerates the Word manual
+└── LICENSE                               # MIT License
 ```
 
 ---

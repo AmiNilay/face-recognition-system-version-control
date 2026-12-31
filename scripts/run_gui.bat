@@ -1,7 +1,9 @@
 @echo off
 setlocal
+cd /d "%~dp0"
+if exist "..\main.py" cd /d ".."
 echo ========================================================
-echo Starting Face Recognition System (CLI Mode) - IST
+echo Starting Face Recognition System (GUI Mode) - IST
 echo ========================================================
 
 if not exist ".venv\Scripts\activate.bat" (
@@ -13,7 +15,7 @@ if not exist ".venv\Scripts\activate.bat" (
 )
 
 call .venv\Scripts\activate.bat
-python main.py
+python main.py --gui
 if errorlevel 1 (
     echo.
     echo [ERROR] Application exited with an error.

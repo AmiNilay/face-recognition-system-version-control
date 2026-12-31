@@ -1,4 +1,7 @@
 @echo off
+setlocal
+cd /d "%~dp0"
+if exist "..\main.py" cd /d ".."
 echo ========================================
 echo Face Recognition System - Easy Install
 echo ========================================
@@ -22,7 +25,7 @@ echo Installation Complete!
 echo ========================================
 echo.
 echo To run the application:
-echo   1. Run: run_gui.bat (for GUI)
-echo   2. Or run: run_cli.bat (for CLI)
+echo   1. Run: scripts\run_gui.bat (for GUI)
+echo   2. Or run: scripts\run_cli.bat (for CLI)
 echo.
 pause

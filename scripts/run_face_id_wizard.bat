@@ -1,4 +1,7 @@
 @echo off
+setlocal
+cd /d "%~dp0"
+if exist "..\main.py" cd /d ".."
 title Apple Face ID Multi-Angle Enrollment Wizard
 echo ====================================================================
 echo    APPLE FACE ID MULTI-ANGLE COMPOSITE ENROLLMENT WIZARD

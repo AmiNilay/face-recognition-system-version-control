@@ -1,4 +1,7 @@
 @echo off
+setlocal
+cd /d "%~dp0"
+if exist "..\main.py" cd /d ".."
 title Face Recognition System - RTSP IP Camera Streaming
 echo ====================================================================
 echo      FACE RECOGNITION SYSTEM - RTSP IP CAMERA STREAMING

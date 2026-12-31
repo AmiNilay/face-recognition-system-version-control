@@ -70,7 +70,7 @@ jobs:
 
       - name: Build Windows Executable
         run: |
-          cmd.exe /c build_exe.bat
+          cmd.exe /c scripts\build_exe.bat
 
       - name: Compress Executable Package
         run: |

@@ -1,4 +1,7 @@
 @echo off
+setlocal
+cd /d "%~dp0"
+if exist "..\main.py" cd /d ".."
 echo ====================================================
 echo Building Face Recognition System (v2.1.0 Enterprise)
 echo ====================================================
@@ -92,10 +95,10 @@ if exist "models" (
 copy README.md "dist\FaceRecognitionSystem\" 2>nul
 copy add_faces.py "dist\FaceRecognitionSystem\" 2>nul
 copy add_faces_wizard.py "dist\FaceRecognitionSystem\" 2>nul
-copy run_gui.bat "dist\FaceRecognitionSystem\" 2>nul
-copy run_api.bat "dist\FaceRecognitionSystem\" 2>nul
-copy run_face_id_wizard.bat "dist\FaceRecognitionSystem\" 2>nul
-copy run_rtsp_stream.bat "dist\FaceRecognitionSystem\" 2>nul
+copy scripts\run_gui.bat "dist\FaceRecognitionSystem\" 2>nul
+copy scripts\run_api.bat "dist\FaceRecognitionSystem\" 2>nul
+copy scripts\run_face_id_wizard.bat "dist\FaceRecognitionSystem\" 2>nul
+copy scripts\run_rtsp_stream.bat "dist\FaceRecognitionSystem\" 2>nul
 
 echo.
 echo ====================================================
