@@ -168,7 +168,7 @@ Multi-format attendance analytics and executive reporting engine.
 
 ---
 
-## 10. `FastAPI Edge Microservice` (`src/api.py`)
+## 10. `FastAPI Edge Microservice` (`src/api/`)
 
 High-performance, async REST and WebSocket microservice for edge devices, mobile clients, and third-party web dashboard integration.
 
@@ -184,6 +184,22 @@ scripts\run_api.bat
 * **Interactive Swagger UI:** `http://127.0.0.1:8000/docs`
 * **Interactive ReDoc UI:** `http://127.0.0.1:8000/redoc`
 * **OpenAPI 3.1 JSON Specification:** `http://127.0.0.1:8000/openapi.json`
+
+### Authentication
+
+Every endpoint except `GET /` and the documentation pages (`/docs`, `/redoc`, `/openapi.json`) needs an API key.
+
+* **Where is the key?** On first start the server creates a random key in `data/.api_key` and prints it once. Later starts only print the file path. To use your own key, set the `FRS_API_KEY` environment variable.
+* **How to send it:** header `X-API-Key: <key>` or `Authorization: Bearer <key>`. For WebSockets you may also use `?api_key=<key>`.
+* **Failure:** HTTP 401 for REST, close code 1008 for WebSocket.
+* **Swagger UI:** click **Authorize** and paste the key.
+* **Turn it off (not recommended):** set `api.require_auth: false` in `config/config.yaml`.
+
+```bash
+curl -H "X-API-Key: $(cat data/.api_key)" http://127.0.0.1:8000/api/v1/health
+```
+
+Limits: this is one shared key, with no users or roles, and no rate limiting. Use HTTPS (a reverse proxy) before exposing the API beyond localhost, and keep `data/.api_key` private.
 
 ### Endpoints
 

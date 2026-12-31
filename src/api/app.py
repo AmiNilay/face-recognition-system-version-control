@@ -6,11 +6,12 @@ Module: src/api/app.py
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.face_recognition_system import FaceRecognitionSystem
 from src.database_manager import DatabaseManager
+from src.api.auth import ApiKeyAuth, add_openapi_security
 from src.api.routes_general import register_general_routes
 from src.api.routes_biometrics import register_biometric_routes
 from src.api.routes_attendance import register_attendance_routes
@@ -19,11 +20,19 @@ from src.api.websocket import register_websocket_routes
 
 
 def create_app(system: Optional[FaceRecognitionSystem] = None,
-               db_manager: Optional[DatabaseManager] = None) -> FastAPI:
+               db_manager: Optional[DatabaseManager] = None,
+               require_auth: Optional[bool] = None,
+               api_key: Optional[str] = None) -> FastAPI:
     """
     Factory function to construct the FastAPI application.
     Supports dependency injection of core systems for unit testing.
+
+    Args:
+        require_auth: Force API-key authentication on/off. None reads api.require_auth
+                      from config.yaml (default on).
+        api_key: Explicit key (otherwise FRS_API_KEY or the data/.api_key file).
     """
+    auth = ApiKeyAuth(enabled=require_auth, api_key=api_key)
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # Startup phase
@@ -54,8 +63,11 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
         docs_url="/docs",
         redoc_url="/redoc",
         openapi_url="/openapi.json",
-        lifespan=lifespan
+        lifespan=lifespan,
+        dependencies=[Depends(auth.dependency())]
     )
+    app.state.auth = auth
+    add_openapi_security(app)
 
     # Attach injected systems to state if provided
     app.state.system = system

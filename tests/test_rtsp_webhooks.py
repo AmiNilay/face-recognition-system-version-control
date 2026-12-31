@@ -210,7 +210,7 @@ class TestRTSPMotionWebhooks(unittest.TestCase):
         }
         mock_system.webhook_dispatcher = mock_dispatcher
 
-        app = create_app(system=mock_system, db_manager=MagicMock())
+        app = create_app(system=mock_system, db_manager=MagicMock(), require_auth=False)
         client = InMemoryASGIClient(app)
 
         # 1. GET /api/v1/webhooks
