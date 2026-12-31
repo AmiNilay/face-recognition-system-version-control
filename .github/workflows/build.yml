@@ -9,7 +9,7 @@ on:
 
 jobs:
   test:
-    name: Run Automated Unit Tests (74 Tests)
+    name: Run Automated Unit Tests (81 Tests)
     runs-on: windows-latest
     steps:
       - name: Checkout Code
@@ -28,7 +28,7 @@ jobs:
           pip install https://github.com/z-mahmud22/Dlib_Windows_Python3.x/raw/main/dlib-19.22.99-cp310-cp310-win_amd64.whl
           pip install -r requirements.txt
 
-      - name: Run Test Suite (74 Unit Tests)
+      - name: Run Test Suite (81 Unit Tests)
         shell: cmd
         run: |
           python -u -m unittest discover -s tests -p "test_*.py" -v > test_log.txt 2>&1
