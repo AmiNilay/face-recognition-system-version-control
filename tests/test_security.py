@@ -144,5 +144,22 @@ class TestSecurityManager(unittest.TestCase):
         self.assertFalse(is_valid_after)
         self.assertEqual(corrupted_id_after, 1)
 
+    def test_delete_person_keeps_audit_chain_valid(self):
+        """Deleting a person must not be reported as audit-log tampering."""
+        from src.database_manager import DatabaseManager
+
+        db = DatabaseManager(db_path=os.path.join(self.temp_dir.name, "delete_test.db"))
+        for name in ("Alice", "Bob", "Carol"):
+            db.add_person(name)
+        db.log_recognition("Alice", 0.95)
+        db.log_recognition("Bob", 0.90)
+        db.log_recognition("Carol", 0.92)
+
+        db.delete_person("Bob")
+        self.assertEqual(db.verify_audit_log_integrity(), (True, None))
+        db.delete_person("Alice")
+        self.assertEqual(db.verify_audit_log_integrity(), (True, None))
+        self.assertEqual([p['name'] for p in db.get_all_persons()], ["Carol"])
+
 if __name__ == '__main__':
     unittest.main()
