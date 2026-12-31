@@ -326,7 +326,7 @@ class TestFastAPIMicroservice(unittest.TestCase):
         self.assertEqual(res.status_code, 422)
         self.assertIn("Multiple faces", res.json().get("detail", ""))
 
-    @patch("src.api.AttendanceReporter")
+    @patch("src.api.routes_attendance.AttendanceReporter")
     def test_attendance_summary_json(self, mock_reporter_cls):
         """Verify GET /api/v1/attendance returns structured attendance metrics."""
         mock_reporter = MagicMock()
