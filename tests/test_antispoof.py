@@ -331,6 +331,9 @@ class TestAntiSpoofing(unittest.TestCase):
 
         # Step 3: Different subject times out
         res_timeout = engine.verify_liveness("UserY", face_crop, frontal_6, frame_shape=(h, w), current_time=t0)
+        # Subject stays in view (frames under the absence-reset gap) but never answers the challenge
+        for dt in (2.5, 5.0):
+            engine.verify_liveness("UserY", face_crop, frontal_6, frame_shape=(h, w), current_time=t0 + dt)
         res_expired = engine.verify_liveness("UserY", face_crop, frontal_6, frame_shape=(h, w), current_time=t0 + 6.0)
         self.assertFalse(res_expired.is_live)
         self.assertEqual(res_expired.challenge_status, STATUS_TIMEOUT)

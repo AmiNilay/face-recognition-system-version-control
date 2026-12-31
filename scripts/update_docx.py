@@ -244,7 +244,7 @@ def build_document():
         ("src/face_encoder.py", "Biometric Metric Embeddings", "FaceEncoder, encode_faces(), encode_face()"),
         ("src/vector_index.py", "O(log N) Spatial Search", "VectorIndex (cKDTree), build(), query(), clear()"),
         ("src/anti_spoofing/", "Liveness & Anti-Spoofing", "AntiSpoofEngine, ChallengeResponseTracker, BlinkTracker, solvePnP Head Pose"),
-        ("src/composite_enrollment.py", "Apple Face ID Multi-Angle Wizard", "CompositeEnrollmentSession, compute_l2_normalized_composite(), render_apple_face_id_hud()"),
+        ("src/composite_enrollment.py", "Apple Face ID Multi-Angle Wizard", "CompositeEnrollmentSession, compute_mean_composite(), render_apple_face_id_hud()"),
         ("src/security.py", "Cryptographic Security Layer", "SecurityManager, AES Fernet .dat vectors, path traversal sanitizer, chained SHA-256 hashing"),
         ("src/database_manager.py", "Relational Persistence & Audits", "DatabaseManager, SQLite database, chained verification verify_audit_log_integrity()"),
         ("src/reporting.py", "Attendance Analytics & Reports", "AttendanceReporter, generate_daily_summary(), export_html(), export_csv()"),

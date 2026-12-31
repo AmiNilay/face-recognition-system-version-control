@@ -3,7 +3,8 @@ Eye Aspect Ratio (EAR) computation and blink state machine.
 Module: src/anti_spoofing/blink.py
 """
 
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
+import time
 
 import numpy as np
 
@@ -21,14 +22,17 @@ class BlinkTracker:
         self.closed_frame_count: int = 0
         self.total_blinks: int = 0
         self.last_ear: float = 0.30
+        self.last_blink_time: Optional[float] = None
 
-    def update(self, current_ear: float, ear_threshold: float = 0.22) -> int:
+    def update(self, current_ear: float, ear_threshold: float = 0.22,
+               now: Optional[float] = None) -> int:
         """
         Update the blink state machine with the latest Eye Aspect Ratio.
 
         Args:
             current_ear (float): Calculated Eye Aspect Ratio for the current frame.
             ear_threshold (float): Threshold below which eyes are considered closed.
+            now (float, optional): Timestamp of this frame (defaults to time.time()).
 
         Returns:
             int: Updated cumulative blink count.
@@ -42,6 +46,7 @@ class BlinkTracker:
             # Eyes are open; check if a complete blink cycle just completed
             if self.closed_frame_count >= self.min_closed_frames:
                 self.total_blinks += 1
+                self.last_blink_time = time.time() if now is None else now
             self.closed_frame_count = 0
 
         return self.total_blinks
@@ -51,6 +56,7 @@ class BlinkTracker:
         self.closed_frame_count = 0
         self.total_blinks = 0
         self.last_ear = 0.30
+        self.last_blink_time = None
 
 
 def compute_ear(eye_landmarks: List[Tuple[int, int]]) -> float:

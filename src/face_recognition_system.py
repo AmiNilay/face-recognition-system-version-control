@@ -178,7 +178,7 @@ class FaceRecognitionSystem(EncodingStorageMixin, OverlayMixin, CameraLoopMixin)
 
         Args:
             name (str): Person's full name.
-            composite_embedding (np.ndarray): 128-d L2-normalized composite embedding.
+            composite_embedding (np.ndarray): 128-d composite (mean) embedding.
             reference_portrait (np.ndarray, optional): Reference image in BGR format.
 
         Returns:

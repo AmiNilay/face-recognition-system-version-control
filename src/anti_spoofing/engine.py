@@ -4,6 +4,7 @@ and privacy checks into a single liveness verdict.
 Module: src/anti_spoofing/engine.py
 """
 
+import time
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
@@ -43,6 +44,12 @@ class AntiSpoofEngine:
         self.head_pose_enabled: bool = bool(cfg.get('head_pose', True))
         self.challenge_response_enabled: bool = bool(cfg.get('challenge_response', False))
         self.challenge_timeout: float = float(cfg.get('challenge_timeout', 5.0))
+
+        # A blink only counts while it is fresh, and a face that leaves the camera
+        # loses its blink/challenge history, so an old blink cannot vouch for a later photo.
+        self.blink_valid_seconds: float = float(cfg.get('blink_valid_seconds', 10.0))
+        self.absence_reset_seconds: float = float(cfg.get('absence_reset_seconds', 3.0))
+        self.last_seen: Dict[str, float] = {}
 
         # Track blinks per subject identity
         self.blink_trackers: Dict[str, BlinkTracker] = {}
@@ -128,6 +135,13 @@ class AntiSpoofEngine:
             )
 
         # 1. Track blink events
+        now = time.time() if current_time is None else current_time
+        previous = self.last_seen.get(subject_id)
+        if previous is not None and now - previous > self.absence_reset_seconds:
+            self.blink_trackers.pop(subject_id, None)
+            self.challenge_trackers.pop(subject_id, None)
+        self.last_seen[subject_id] = now
+
         if subject_id not in self.blink_trackers:
             self.blink_trackers[subject_id] = BlinkTracker(
                 min_closed_frames=self.consecutive_closed_frames
@@ -138,7 +152,7 @@ class AntiSpoofEngine:
         if isinstance(facial_landmarks, dict):
             current_ear = self.extract_average_ear(facial_landmarks)
 
-        total_blinks = b_tracker.update(current_ear, self.ear_threshold) if current_ear > 0.0 else b_tracker.total_blinks
+        total_blinks = b_tracker.update(current_ear, self.ear_threshold, now=now) if current_ear > 0.0 else b_tracker.total_blinks
 
         # 2. Analyze screen texture & frequency spectrum
         texture_score = 0.85
@@ -239,7 +253,11 @@ class AntiSpoofEngine:
                 )
 
         # Check 3: Standard Blink-based Liveness Verification
-        if total_blinks >= 1:
+        recent_blink = (
+            b_tracker.last_blink_time is not None
+            and now - b_tracker.last_blink_time <= self.blink_valid_seconds
+        )
+        if recent_blink:
             return LivenessResult(
                 is_live=True,
                 ear=current_ear,

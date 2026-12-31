@@ -13,7 +13,7 @@ from fastapi import FastAPI, File, UploadFile, Form, HTTPException, status
 from src.face_recognition_system import FaceRecognitionSystem
 from src.database_manager import DatabaseManager
 from src.enrollment import EnrollmentService, EnrollmentError
-from src.composite_enrollment import compute_l2_normalized_composite
+from src.composite_enrollment import compute_mean_composite
 from src.utils import format_ist_timestamp
 from src.api.schemas import (
     BoundingBox, HeadPoseAngles, FaceVerificationDetail, VerifyResponse, VerifyRequest,
@@ -197,7 +197,7 @@ def register_biometric_routes(app: FastAPI) -> None:
                 detail=f"Insufficient valid facial poses ({len(embeddings)}). At least 2 clear facial angles are required."
             )
 
-        composite_vector = compute_l2_normalized_composite(embeddings)
+        composite_vector = compute_mean_composite(embeddings)
         reference_portrait = portraits[0] if portraits else None
 
         # Enroll composite embedding into system and vector index

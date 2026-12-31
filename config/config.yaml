@@ -34,6 +34,8 @@ anti_spoofing:
   enabled: true                 # Master toggle for biometric liveness verification
   ear_threshold: 0.22           # Eye Aspect Ratio threshold (below this is considered closed eye)
   consecutive_closed_frames: 2  # Minimum consecutive frames below threshold to count as blink
+  blink_valid_seconds: 10.0     # A blink only vouches for the face for this long
+  absence_reset_seconds: 3.0    # Face unseen this long: forget its blinks and challenge
   texture_analysis: true        # Screen moire / digital screen replay detection
   privacy_blur_bystanders: false # Automatic Gaussian blur on unknown / bystander faces
   head_pose: true               # 3D Head pose estimation (solvePnP Euler angles & nose ray)
