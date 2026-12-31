@@ -122,6 +122,15 @@ class DatabaseManager:
                 cursor.execute("ALTER TABLE recognition_logs ADD COLUMN prev_hash TEXT")
             if 'current_hash' not in existing_cols:
                 cursor.execute("ALTER TABLE recognition_logs ADD COLUMN current_hash TEXT")
+            # Snapshot of the name that was hashed into each record, so the audit chain
+            # stays verifiable after a person is deleted from the persons table.
+            if 'person_name' not in existing_cols:
+                cursor.execute("ALTER TABLE recognition_logs ADD COLUMN person_name TEXT")
+            cursor.execute('''
+                UPDATE recognition_logs
+                SET person_name = (SELECT name FROM persons WHERE persons.id = recognition_logs.person_id)
+                WHERE person_name IS NULL
+            ''')
 
             # Table 3: Unidentified face detections
             cursor.execute('''
@@ -198,9 +207,9 @@ class DatabaseManager:
                 )
 
                 cursor.execute('''
-                    INSERT INTO recognition_logs (person_id, timestamp, confidence, image_path, prev_hash, current_hash)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                ''', (person_id, current_time_ist, confidence, image_path, prev_hash, current_hash))
+                    INSERT INTO recognition_logs (person_id, timestamp, confidence, image_path, prev_hash, current_hash, person_name)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                ''', (person_id, current_time_ist, confidence, image_path, prev_hash, current_hash, person_name))
                 conn.commit()
 
     def verify_audit_log_integrity(self) -> Tuple[bool, Optional[int]]:
@@ -214,9 +223,10 @@ class DatabaseManager:
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute('''
-                SELECT r.id, p.name, r.timestamp, r.confidence, r.prev_hash, r.current_hash
+                SELECT r.id, COALESCE(r.person_name, p.name), r.timestamp, r.confidence,
+                       r.prev_hash, r.current_hash
                 FROM recognition_logs r
-                JOIN persons p ON r.person_id = p.id
+                LEFT JOIN persons p ON r.person_id = p.id
                 ORDER BY r.id ASC
             ''')
             rows = cursor.fetchall()
@@ -333,7 +343,11 @@ class DatabaseManager:
 
     def delete_person(self, name: str):
         """
-        Remove a person and their associated recognition history from the database.
+        Remove a person from the registered directory.
+
+        Their recognition log rows are intentionally retained (they stay hidden from
+        history/reports because those join on persons). Deleting them would break the
+        SHA-256 audit chain and make verify_audit_log_integrity() report false tampering.
 
         Args:
             name (str): Person name to delete.
@@ -345,7 +359,6 @@ class DatabaseManager:
 
             if result:
                 person_id = result[0]
-                cursor.execute('DELETE FROM recognition_logs WHERE person_id = ?', (person_id,))
                 cursor.execute('DELETE FROM persons WHERE id = ?', (person_id,))
                 conn.commit()
 
