@@ -18,5 +18,5 @@ Welcome to the comprehensive technical documentation for the Face Recognition Sy
 
 * **Start GUI:** Run `scripts\run_gui.bat` or `python main.py --gui`
 * **Start CLI:** Run `scripts\run_cli.bat` or `python main.py`
-* **Register Faces:** `python add_faces.py` or drag images into `known_faces/`
+* **Register Faces:** `python scripts/add_faces.py` or drag images into `known_faces/`
 * **Configuration:** Edit settings in `config/config.yaml`

@@ -278,7 +278,7 @@ def build_document():
          "Full-featured visual dashboard featuring real-time camera rendering, bounding boxes, confidence telemetry, "
          "enrolled face listbox, audio announcement toggle, and one-click Apple-styled HTML attendance report generation."),
         ("Mode 2: Apple Face ID Multi-Angle Enrollment Wizard", 
-         "python add_faces_wizard.py   (or double-click scripts\run_face_id_wizard.bat)",
+         "python scripts\add_faces_wizard.py   (or double-click scripts\run_face_id_wizard.bat)",
          "Dedicated guided enrollment tool with 36-segment circular HUD that prompts the subject through Frontal, "
          "Left, Right, Up, and Down poses, generating an L2-normalized composite embedding vector."),
         ("Mode 3: FastAPI Edge Microservice with Swagger UI", 

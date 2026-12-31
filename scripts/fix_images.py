@@ -9,8 +9,12 @@ All diagnostic output uses Indian Standard Time (IST) logging without emojis.
 """
 
 import os
+import sys
 from pathlib import Path
 from PIL import Image
+# Ensure the project root (parent of scripts/) is importable
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from src.utils import format_ist_timestamp
 from src import paths
 
