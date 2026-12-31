@@ -239,21 +239,21 @@ def build_document():
     format_row(hdr, is_header=True)
 
     modules_data = [
-        ("src/face_recognition_system.py", "Core Pipeline Orchestrator", "FaceRecognitionSystem, process_frame(), recognize_face(), enroll_composite_identity()"),
+        ("src/face_recognition_system.py", "Core Pipeline Orchestrator", "FaceRecognitionSystem (+ recognition_storage / overlay / loop mixins), process_frame(), recognize_face(), enroll_composite_identity()"),
         ("src/face_detector.py", "Multi-Engine Face Detection", "FaceDetector (YuNet DNN, HOG, Haar, CNN), detect_faces()"),
         ("src/face_encoder.py", "Biometric Metric Embeddings", "FaceEncoder, encode_faces(), encode_face()"),
         ("src/vector_index.py", "O(log N) Spatial Search", "VectorIndex (cKDTree), build(), query(), clear()"),
-        ("src/anti_spoofing.py", "Liveness & Anti-Spoofing", "AntiSpoofEngine, ChallengeResponseTracker, BlinkTracker, solvePnP Head Pose"),
+        ("src/anti_spoofing/", "Liveness & Anti-Spoofing", "AntiSpoofEngine, ChallengeResponseTracker, BlinkTracker, solvePnP Head Pose"),
         ("src/composite_enrollment.py", "Apple Face ID Multi-Angle Wizard", "CompositeEnrollmentSession, compute_l2_normalized_composite(), render_apple_face_id_hud()"),
         ("src/security.py", "Cryptographic Security Layer", "SecurityManager, AES Fernet .dat vectors, path traversal sanitizer, chained SHA-256 hashing"),
         ("src/database_manager.py", "Relational Persistence & Audits", "DatabaseManager, SQLite database, chained verification verify_audit_log_integrity()"),
         ("src/reporting.py", "Attendance Analytics & Reports", "AttendanceReporter, generate_daily_summary(), export_html(), export_csv()"),
         ("src/audio_announcer.py", "Offline Speech Synthesizer", "AudioAnnouncer (SAPI/TTS), announce_recognition(), non-blocking worker queue"),
-        ("src/api.py", "FastAPI Edge Microservice", "FastAPI app, REST endpoints, WebSocket streaming (/ws/stream), Swagger UI (/docs)"),
+        ("src/api/", "FastAPI Edge Microservice", "FastAPI app, REST endpoints, WebSocket streaming (/ws/stream), Swagger UI (/docs)"),
         ("src/rtsp_stream.py", "RTSP IP Camera Ingestion", "RTSPStreamReader, zero-latency buffer dropping, auto-reconnect backoff"),
         ("src/motion_detector.py", "Motion-Triggered Compute Gating", "MotionDetector (MOG2 background subtraction), 90% idle CPU power-save gating"),
         ("src/webhook_dispatcher.py", "Security Alert Webhooks", "WebhookDispatcher, outbound HTTP alerts, Base64 thumbnail generation"),
-        ("gui/app.py", "Desktop GUI Dashboard", "FaceRecognitionGUI, Tkinter dark theme, thread-safe camera rendering"),
+        ("gui/app.py + gui/mixins/", "Desktop GUI Dashboard", "FaceRecognitionGUI, Tkinter dark theme, thread-safe camera rendering"),
         ("gui/face_id_wizard.py", "Face ID Modal Wizard", "FaceIDWizardModal, 36-segment circular HUD, pose pills, voice guidance"),
         ("main.py", "Application Launcher", "CLI dispatcher for GUI, Edge API, CLI, RTSP, Motion, and Webhook modes")
     ]

@@ -34,7 +34,7 @@
 - **OpenCV YuNet Deep Learning Detector:** Modern ONNX deep learning face detector achieving **60+ FPS** with superior accuracy under extreme angles and lighting.
 
 ### 4. 🌐 FastAPI Edge Microservice Mode & WebSockets
-- **Asynchronous ASGI Architecture:** High-throughput REST API running on Uvicorn (`src/api.py`, port 8000).
+- **Asynchronous ASGI Architecture:** High-throughput REST API running on Uvicorn (`src/api/`, port 8000).
 - **Interactive OpenAPI Documentation:** Live Swagger UI at `http://localhost:8000/docs` and ReDoc at `/redoc`.
 - **WebSocket Video Stream:** Real-time bi-directional streaming endpoint `/ws/stream` for live web browser inspection and event notification.
 - **REST Endpoints:** `/api/v1/recognize`, `/api/v1/enroll`, `/api/v1/enroll/composite`, `/api/v1/liveness`, `/api/v1/health`, `/api/v1/history`, `/api/v1/webhooks`.
@@ -124,21 +124,25 @@ face-recognition-system-version-control/
 │   ├── SYSTEM_AUDIT_AND_ROADMAP.md       # Security audit & development history
 │   └── Face Recognition System DOC.docx  # 2026 Enterprise Technical Specification (Word)
 ├── gui/                                  # GUI package
-│   ├── app.py                            # Modern Dark Tkinter desktop application
+│   ├── app.py                            # FaceRecognitionGUI (composed from gui/mixins/)
+│   ├── mixins/                           # layout, menu, camera, settings, identities, history, gallery/export
 │   ├── face_id_wizard.py                 # Apple Face ID 36-segment HUD enrollment wizard
 │   └── widgets.py                        # Custom UI cards & indicators
 ├── known_faces/                          # Reference face images & encrypted profiles
 ├── models/                               # YuNet ONNX & dlib landmark predictors
 ├── src/                                  # Core engine modules
-│   ├── anti_spoofing.py                  # EAR blink, 2D FFT moiré & 3D solvePnP pose
-│   ├── api.py                            # FastAPI ASGI microservice & WebSockets
+│   ├── anti_spoofing/                    # Liveness package: blink (EAR), FFT moiré, 3D pose, challenge-response, engine
+│   ├── api/                              # FastAPI package: app factory, schemas, routes, WebSocket, server
 │   ├── audio_announcer.py                # Offline TTS voice synthesizer (pyttsx3)
 │   ├── composite_enrollment.py           # Apple Face ID Fréchet centroid synthesizer
 │   ├── database_manager.py               # SQLite schema & tamper-evident audit ledger
 │   ├── enrollment.py                     # Shared enrollment service (API, GUI, CLI wizard)
 │   ├── face_detector.py                  # OpenCV YuNet DNN & HOG detection abstractions
 │   ├── face_encoder.py                   # 128-d metric vector computation
-│   ├── face_recognition_system.py        # Central unified recognition engine
+│   ├── face_recognition_system.py        # Central unified recognition engine (FaceRecognitionSystem)
+│   ├── recognition_storage.py            # Encodings load/save & legacy migration mixin
+│   ├── recognition_overlay.py            # HUD/overlay drawing mixin
+│   ├── recognition_loop.py               # Camera loop & live capture mixin
 │   ├── paths.py                          # Single source of truth for on-disk locations
 │   ├── motion_detector.py                # OpenCV MOG2 background motion gating
 │   ├── rtsp_stream.py                    # Threaded zero-latency RTSP camera reader

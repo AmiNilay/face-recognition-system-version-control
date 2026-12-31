@@ -5,6 +5,7 @@ Covers the CLI recognition loop and live enrollment from the video feed.
 """
 
 import cv2
+import face_recognition
 import numpy as np
 
 from src.security import SecurityManager
