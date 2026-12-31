@@ -193,7 +193,7 @@ class TestCompositeEnrollment(unittest.TestCase):
 
         mock_db = MagicMock()
 
-        app = create_app(system=mock_system, db_manager=mock_db)
+        app = create_app(system=mock_system, db_manager=mock_db, require_auth=False)
         client = InMemoryASGIClient(app)
 
         # Create dummy base64 image

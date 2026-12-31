@@ -5,7 +5,7 @@
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI">
   <img src="https://img.shields.io/badge/OpenCV-HOG_%7C_YuNet-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV">
-  <img src="https://img.shields.io/badge/Tests-98%2F98_Passing-success?style=for-the-badge" alt="Tests 98/98 Passing">
+  <img src="https://img.shields.io/badge/Tests-108%2F108_Passing-success?style=for-the-badge" alt="Tests 108/108 Passing">
   <img src="https://img.shields.io/badge/License-MIT-41AD48?style=for-the-badge" alt="License">
 </p>
 
@@ -37,7 +37,8 @@
 - **Asynchronous ASGI Architecture:** High-throughput REST API running on Uvicorn (`src/api/`, port 8000).
 - **Interactive OpenAPI Documentation:** Live Swagger UI at `http://localhost:8000/docs` and ReDoc at `/redoc`.
 - **WebSocket Video Stream:** Real-time bi-directional streaming endpoint `/ws/stream` for live web browser inspection and event notification.
-- **REST Endpoints:** `/api/v1/recognize`, `/api/v1/enroll`, `/api/v1/enroll/composite`, `/api/v1/liveness`, `/api/v1/health`, `/api/v1/history`, `/api/v1/webhooks`.
+- **REST Endpoints:** `/api/v1/verify`, `/api/v1/verify/upload`, `/api/v1/enroll`, `/api/v1/enroll/upload`, `/api/v1/enroll/composite`, `/api/v1/attendance`, `/api/v1/health`, `/api/v1/webhooks`.
+- **API-Key Authentication:** every endpoint except `/` and the docs needs `X-API-Key` (or `Authorization: Bearer`). The key is created in `data/.api_key` on first start. See `docs/API.md`.
 - **Instant Launcher:** Run via `scripts\run_api.bat` or `python main.py --api --port 8000`.
 
 ### 5. 📹 RTSP IP Camera Streaming & MOG2 Motion Power-Saving
@@ -58,7 +59,7 @@
 - Automated Indian Standard Time (IST, UTC+05:30) logging with Apple-styled executive HTML dashboards and CSV exports.
 
 ### 9. 🧪 100% Passing Automated Test Suite
-- Comprehensive pytest suite with **98 / 98 unit tests passing** across API, Face ID wizard, RTSP streaming, anti-spoofing, reporting, paths, and encryption.
+- Comprehensive pytest suite with **108 / 108 unit tests passing** across API, Face ID wizard, RTSP streaming, anti-spoofing, reporting, paths, and encryption.
 
 ---
 
@@ -99,7 +100,7 @@ pip install -r requirements.txt
 pip install -e .
 frs --gui            # same as: python main.py --gui
 
-# 3. Verify complete unit test suite (98 tests)
+# 3. Verify complete unit test suite (108 tests)
 python -m unittest discover tests -p "test_*.py"
 ```
 
@@ -150,12 +151,13 @@ face-recognition-system-version-control/
 │   ├── utils.py                          # IST datetime helpers & frame processors
 │   ├── vector_index.py                   # SciPy cKDTree O(log N) nearest-neighbor index
 │   └── webhook_dispatcher.py             # Asynchronous security webhook dispatcher
-├── tests/                                # Automated unit & integration tests (98 tests)
+├── tests/                                # Automated unit & integration tests (108 tests)
 │   ├── test_api.py                       # 10 tests (REST & WebSocket microservice)
 │   ├── test_composite_enrollment.py      # 10 tests (Apple Face ID wizard & mean centroid)
 │   ├── test_rtsp_webhooks.py             # 8 tests (RTSP, MOG2 gating & webhooks)
 │   ├── test_antispoof.py                 # 10 tests (EAR blink, FFT moiré & 3D pose)
 │   ├── test_audio.py                     # 5 tests (Offline TTS announcer)
+│   ├── test_api_auth.py                  # 10 tests (API key auth, key file, health)
 │   ├── test_liveness_blink.py            # 5 tests (blink freshness & absence reset)
 │   ├── test_enrollment.py                # 11 tests (shared enrollment service)
 │   ├── test_paths.py                     # 6 tests (central path registry)
@@ -197,7 +199,7 @@ face-recognition-system-version-control/
 | **Security & Crypto** | `cryptography (Fernet)` | `>=42.0.0` | AES-128-CBC + HMAC template encryption & SHA-256 hash chains |
 | **Speech Engine** | `pyttsx3` | `>=2.90` | Offline text-to-speech audio announcements |
 | **Data Science** | `NumPy` / `Pandas` | `NumPy <2.0` | Linear algebra, attendance analysis & CSV exports |
-| **Testing** | `pytest` / `unittest` | Latest | 98 / 98 automated unit & integration tests |
+| **Testing** | `pytest` / `unittest` | Latest | 108 / 108 automated unit & integration tests |
 
 ---
 

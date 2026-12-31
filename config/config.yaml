@@ -52,6 +52,7 @@ api:
   port: 8000                    # Listening TCP port
   cors_origins: ["*"]           # Allowed CORS origins
   enable_docs: true             # Enable Swagger UI (/docs) and ReDoc (/redoc)
+  require_auth: true            # Require an API key (X-API-Key header) on every endpoint except "/"
 
 rtsp:
   enabled: false                # Ingest video from network RTSP IP camera feed

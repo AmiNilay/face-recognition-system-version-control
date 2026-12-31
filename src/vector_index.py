@@ -137,6 +137,10 @@ class VectorIndex:
         min_dist = float(distances[best_idx])
         return min_dist, best_idx
 
+    def is_fitted(self) -> bool:
+        """True when the index holds at least one enrolled vector and can answer queries."""
+        return len(self.encodings) > 0
+
     def clear(self):
         """Reset and empty the vector index."""
         self.encodings.clear()

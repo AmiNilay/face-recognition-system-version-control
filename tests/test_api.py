@@ -162,7 +162,7 @@ class TestFastAPIMicroservice(unittest.TestCase):
         self.mock_db = MagicMock()
 
         # Build FastAPI application with injected mocks
-        self.app = create_app(system=self.mock_system, db_manager=self.mock_db)
+        self.app = create_app(system=self.mock_system, db_manager=self.mock_db, require_auth=False)
         self.client = InMemoryASGIClient(self.app)
 
     def test_root_endpoint(self):
