@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 from src.utils import get_ist_filename_timestamp, format_ist_timestamp
 from src.security import SecurityManager
+from src import paths
 
 def sanitize_name(name: str) -> str:
     """Sanitize input name using SecurityManager to avoid directory traversal (SEC-02)."""
@@ -29,7 +30,7 @@ def capture_face(name: str):
     Args:
         name (str): Person's full name.
     """
-    target_path = SecurityManager.get_safe_portrait_path("known_faces", name)
+    target_path = SecurityManager.get_safe_portrait_path(str(paths.KNOWN_FACES_DIR), name)
     clean_name = SecurityManager.sanitize_identity_name(name)
 
     cap = cv2.VideoCapture(0)
@@ -105,7 +106,7 @@ def main():
             clean_name = sanitize_name(raw_name)
 
             if clean_name:
-                existing_path = SecurityManager.get_safe_portrait_path("known_faces", clean_name)
+                existing_path = SecurityManager.get_safe_portrait_path(str(paths.KNOWN_FACES_DIR), clean_name)
 
                 if existing_path.exists():
                     overwrite = input(f"[WARNING] '{clean_name}' is already enrolled. Overwrite? (y/n): ")
@@ -118,9 +119,9 @@ def main():
 
         elif choice == "2":
             print("\n[DIRECTORY] Enrolled Identities in known_faces/:")
-            if os.path.exists("known_faces"):
+            if paths.KNOWN_FACES_DIR.exists():
                 faces = [f.replace('.jpg', '').replace('_', ' ') 
-                         for f in os.listdir("known_faces") 
+                         for f in os.listdir(paths.KNOWN_FACES_DIR) 
                          if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
                 if faces:
                     for i, face in enumerate(sorted(faces), 1):

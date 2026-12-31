@@ -32,6 +32,7 @@ sys.path.append(str(Path(__file__).parent.parent))
 from src.face_recognition_system import FaceRecognitionSystem
 from src.database_manager import DatabaseManager
 from src.audio_announcer import AudioAnnouncer
+from src import paths
 from src.reporting import AttendanceReporter
 from src.utils import (
     load_config, 
@@ -86,7 +87,7 @@ class FaceRecognitionGUI:
         # Local history file persistence
         self.auto_save_enabled: bool = True
         self.history_file: str = self.config.get('storage', {}).get(
-            'history_file', 'data/recognition_history.csv'
+            'history_file', str(paths.HISTORY_FILE)
         )
 
         # Setup user interface layout and menus
@@ -867,7 +868,7 @@ class FaceRecognitionGUI:
         """Generate and export presentation-grade Apple-style attendance report in HTML."""
         try:
             summary = self.reporter.generate_daily_summary()
-            report_path = self.reporter.export_html(summary, "data/attendance_report.html")
+            report_path = self.reporter.export_html(summary, str(paths.DATA_DIR / "attendance_report.html"))
             messagebox.showinfo(
                 "Report Generated",
                 f"Executive Attendance Report created successfully:\n\n{report_path}\n\n"
@@ -932,12 +933,13 @@ class FaceRecognitionGUI:
             # Enroll into system
             encodings = face_recognition.face_encodings(rgb_frame, locations, num_jitters=1)
             if encodings:
-                os.makedirs("known_faces", exist_ok=True)
+                os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
                 safe_filename = clean_name.replace(" ", "_")
-                img_path = f"known_faces/{safe_filename}.jpg"
+                img_file = paths.known_face_file(safe_filename)
+                img_path = paths.known_face_ref(safe_filename)
 
                 pil_img = Image.fromarray(rgb_frame)
-                pil_img.save(img_path, 'JPEG', quality=95)
+                pil_img.save(img_file, 'JPEG', quality=95)
 
                 self.system.known_face_encodings.append(encodings[0])
                 self.system.known_face_names.append(clean_name)
@@ -1020,9 +1022,9 @@ class FaceRecognitionGUI:
 
                     if encodings:
                         safe_filename = clean_name.replace(" ", "_")
-                        target_path = f"known_faces/{safe_filename}.jpg"
-                        os.makedirs("known_faces", exist_ok=True)
-                        rgb_img.save(target_path, "JPEG", quality=95)
+                        target_path = paths.known_face_ref(safe_filename)
+                        os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
+                        rgb_img.save(paths.known_face_file(safe_filename), "JPEG", quality=95)
 
                         self.system.known_face_encodings.append(encodings[0])
                         self.system.known_face_names.append(clean_name)
@@ -1351,6 +1353,8 @@ class FaceRecognitionGUI:
             card.grid(row=row, column=col, padx=12, pady=12)
 
             img_path = person.get('image_path')
+            if img_path:
+                img_path = str(paths.resolve(img_path))
             if img_path and os.path.exists(img_path):
                 try:
                     with Image.open(img_path) as img:

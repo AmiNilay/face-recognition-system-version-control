@@ -19,6 +19,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict, Any, Optional, Tuple
 import numpy as np
+from src import paths
 
 # ------------------------------------------------------------------------------
 # 1. TIMEZONE CONFIGURATION (Indian Standard Time - IST)
@@ -103,7 +104,7 @@ class AutoFlushFileHandler(logging.FileHandler):
 
 _CRASH_LOG_HANDLE = None
 
-def setup_logging(log_file: str = "logs/app.log", debug: bool = True) -> logging.Logger:
+def setup_logging(log_file: str = str(paths.APP_LOG_FILE), debug: bool = True) -> logging.Logger:
     """
     Configure application logging to write to both console and a log file.
     Enables low-level C-extension crash interception via faulthandler.
@@ -168,7 +169,17 @@ def setup_logging(log_file: str = "logs/app.log", debug: bool = True) -> logging
 # ------------------------------------------------------------------------------
 # 3. CONFIGURATION MANAGEMENT
 # ------------------------------------------------------------------------------
-def load_config(config_path: str = "config/config.yaml") -> Dict[str, Any]:
+def _anchor_storage_paths(cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """Resolve relative 'storage' paths in a loaded config against the project root."""
+    storage = cfg.get('storage')
+    if isinstance(storage, dict):
+        for key, value in list(storage.items()):
+            if isinstance(value, str) and value:
+                storage[key] = str(paths.resolve(value))
+    return cfg
+
+
+def load_config(config_path: str = str(paths.CONFIG_FILE)) -> Dict[str, Any]:
     """
     Load system settings from a YAML configuration file.
 
@@ -197,11 +208,11 @@ def load_config(config_path: str = "config/config.yaml") -> Dict[str, Any]:
             'process_interval': 3 # Process recognition on 1 of every 3 frames for smooth FPS
         },
         'storage': {
-            'known_faces_dir': 'known_faces',
-            'captured_images_dir': 'captured_images',
-            'encodings_file': 'data/face_encodings.pkl',
-            'database_file': 'data/database.db',
-            'history_file': 'data/recognition_history.csv'
+            'known_faces_dir': str(paths.KNOWN_FACES_DIR),
+            'captured_images_dir': str(paths.CAPTURED_IMAGES_DIR),
+            'encodings_file': str(paths.ENCODINGS_FILE),
+            'database_file': str(paths.DATABASE_FILE),
+            'history_file': str(paths.HISTORY_FILE)
         },
         'ui': {
             'window_name': 'Face Recognition System',
@@ -221,7 +232,7 @@ def load_config(config_path: str = "config/config.yaml") -> Dict[str, Any]:
     try:
         with open(config_file, 'r', encoding='utf-8') as f:
             loaded = yaml.safe_load(f)
-            return loaded if isinstance(loaded, dict) else default_config
+            return _anchor_storage_paths(loaded) if isinstance(loaded, dict) else default_config
     except Exception:
         return default_config
 
@@ -229,7 +240,7 @@ def load_config(config_path: str = "config/config.yaml") -> Dict[str, Any]:
 # ------------------------------------------------------------------------------
 # 4. IMAGE PROCESSING & STORAGE UTILITIES
 # ------------------------------------------------------------------------------
-def save_image(image: np.ndarray, directory: str = "captured_images", 
+def save_image(image: np.ndarray, directory: str = str(paths.CAPTURED_IMAGES_DIR), 
                prefix: str = "capture") -> str:
     """
     Save an image frame to disk with an Indian Standard Time (IST) timestamp.

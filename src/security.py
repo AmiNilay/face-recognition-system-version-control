@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import List, Tuple, Optional, Dict, Any
 import numpy as np
 from cryptography.fernet import Fernet, InvalidToken
+from src import paths
 
 GENESIS_HASH: str = "0" * 64
 
@@ -39,7 +40,7 @@ class SecurityManager:
     and chained audit verification.
     """
 
-    def __init__(self, key_path: str = "data/.secret.key"):
+    def __init__(self, key_path: str = str(paths.SECRET_KEY_FILE)):
         """
         Initialize the Security Manager with a secure key.
 

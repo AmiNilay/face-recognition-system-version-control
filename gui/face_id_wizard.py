@@ -29,6 +29,7 @@ from src.composite_enrollment import (
     FaceIDAngle
 )
 from src.security import SecurityManager
+from src import paths
 from src.utils import format_ist_timestamp
 
 
@@ -297,7 +298,7 @@ class FaceIDWizardModal(tk.Toplevel):
         safe_name = self.identity_name.replace(" ", "_")
         if self.db:
             try:
-                self.db.add_person(self.identity_name, f"known_faces/{safe_name}.jpg")
+                self.db.add_person(self.identity_name, paths.known_face_ref(safe_name))
             except Exception:
                 pass
 

@@ -21,6 +21,7 @@ import cv2
 import face_recognition
 import numpy as np
 from typing import List, Tuple, Optional, Any
+from src import paths
 
 
 class FaceDetector:
@@ -31,7 +32,7 @@ class FaceDetector:
     def __init__(
         self,
         detection_method: str = "hog",
-        model_path: str = "models/face_detection_yunet_2023mar.onnx",
+        model_path: str = str(paths.YUNET_MODEL_FILE),
         score_threshold: float = 0.6,
         nms_threshold: float = 0.3
     ):

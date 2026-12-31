@@ -12,8 +12,9 @@ import os
 from pathlib import Path
 from PIL import Image
 from src.utils import format_ist_timestamp
+from src import paths
 
-def fix_images(folder: str = "known_faces"):
+def fix_images(folder: str = str(paths.KNOWN_FACES_DIR)):
     """
     Validate, normalize, and fix all images in the known_faces folder.
     Converts corrupted, alpha-channel, or non-RGB images into clean standard RGB JPEGs.
