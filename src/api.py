@@ -43,6 +43,7 @@ from src.face_recognition_system import FaceRecognitionSystem
 from src.database_manager import DatabaseManager
 from src.reporting import AttendanceReporter
 from src.security import SecurityManager
+from src import paths
 from src.composite_enrollment import compute_l2_normalized_composite
 from src.utils import format_ist_timestamp, get_ist_date_string, load_config
 
@@ -469,7 +470,7 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
 
         # Persist reference portrait in known_faces/
         safe_filename = clean_name.replace(" ", "_")
-        known_faces_dir = Path("known_faces")
+        known_faces_dir = paths.KNOWN_FACES_DIR
         known_faces_dir.mkdir(parents=True, exist_ok=True)
         target_path = known_faces_dir / f"{safe_filename}.jpg"
 
@@ -484,7 +485,7 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
         # Record enrollment in relational database
         if db is not None:
             try:
-                db.add_person(clean_name, str(target_path))
+                db.add_person(clean_name, paths.known_face_ref(safe_filename))
             except Exception:
                 pass
 
@@ -575,7 +576,7 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
             )
 
         safe_filename = clean_name.replace(" ", "_")
-        target_path = f"known_faces/{safe_filename}.jpg"
+        target_path = paths.known_face_ref(safe_filename)
         if db is not None:
             try:
                 db.add_person(clean_name, target_path)
@@ -609,7 +610,7 @@ def create_app(system: Optional[FaceRecognitionSystem] = None,
         summary = reporter.generate_daily_summary(target_date=date)
 
         if format == "csv":
-            csv_path = Path("data") / f"attendance_summary_{summary['date']}.csv"
+            csv_path = paths.DATA_DIR / f"attendance_summary_{summary['date']}.csv"
             reporter.export_csv(summary, output_path=str(csv_path))
             if csv_path.exists():
                 return Response(

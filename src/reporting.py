@@ -19,6 +19,7 @@ import os
 import csv
 from typing import Dict, List, Any, Optional
 from pathlib import Path
+from src import paths
 from src.utils import format_ist_timestamp, get_ist_now, get_ist_date_string
 
 
@@ -125,7 +126,7 @@ class AttendanceReporter:
             'absentees': absentees
         }
 
-    def export_csv(self, summary: Dict[str, Any], output_path: str = "data/attendance_summary.csv") -> str:
+    def export_csv(self, summary: Dict[str, Any], output_path: str = str(paths.DATA_DIR / "attendance_summary.csv")) -> str:
         """
         Export attendance summary to a structured CSV file.
 
@@ -168,7 +169,7 @@ class AttendanceReporter:
 
         return str(out_file.resolve())
 
-    def export_html(self, summary: Dict[str, Any], output_path: str = "data/attendance_report.html") -> str:
+    def export_html(self, summary: Dict[str, Any], output_path: str = str(paths.DATA_DIR / "attendance_report.html")) -> str:
         """
         Export presentation-grade, Apple-inspired executive attendance report in HTML.
 

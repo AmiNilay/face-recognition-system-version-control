@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import List, Dict, Optional, Any, Tuple
 from src.utils import get_ist_now, format_ist_timestamp
 from src.security import SecurityManager, GENESIS_HASH
+from src import paths
 
 class RecordRow(dict):
     """
@@ -63,7 +64,7 @@ class DatabaseManager:
     All recorded timestamps are strictly stored in Indian Standard Time (IST).
     """
 
-    def __init__(self, db_path: str = "data/database.db"):
+    def __init__(self, db_path: str = str(paths.DATABASE_FILE)):
         """
         Initialize the database manager with cryptographic security services.
 
@@ -362,7 +363,7 @@ class DatabaseManager:
                 cursor.execute('DELETE FROM persons WHERE id = ?', (person_id,))
                 conn.commit()
 
-    def export_to_csv(self, output_path: str = "data/recognition_log.csv") -> str:
+    def export_to_csv(self, output_path: str = str(paths.DATA_DIR / "recognition_log.csv")) -> str:
         """
         Export all database recognition events to a standard CSV file.
 

@@ -22,6 +22,7 @@ from PIL import Image
 from typing import Tuple, List, Optional, Dict, Any
 
 from src.utils import get_ist_filename_timestamp, format_ist_timestamp, load_config
+from src import paths
 from src.face_detector import FaceDetector
 from src.face_encoder import FaceEncoder
 from src.anti_spoofing import AntiSpoofEngine, LivenessResult
@@ -100,7 +101,7 @@ class FaceRecognitionSystem:
         self.face_confidences: List[float] = []
         self.face_liveness: List[LivenessResult] = []
 
-    def load_known_faces(self, images_folder: str = "known_faces") -> bool:
+    def load_known_faces(self, images_folder: str = str(paths.KNOWN_FACES_DIR)) -> bool:
         """
         Load reference portrait images from a directory and compute their 128-d embeddings.
         Supports standard formats: JPEG, PNG, WEBP, BMP, TIFF, GIF.
@@ -169,7 +170,7 @@ class FaceRecognitionSystem:
         Args:
             filename (str, optional): Destination cache file path.
         """
-        enc_file = filename or self.config.get('storage', {}).get('encodings_file', 'data/face_encodings.dat')
+        enc_file = filename or self.config.get('storage', {}).get('encodings_file', str(paths.ENCODINGS_FILE))
         # Migrate .pkl extension to safe .dat
         if enc_file.endswith('.pkl'):
             enc_file = enc_file[:-4] + '.dat'
@@ -193,7 +194,7 @@ class FaceRecognitionSystem:
         Returns:
             bool: True if loaded successfully; False otherwise.
         """
-        enc_file = filename or self.config.get('storage', {}).get('encodings_file', 'data/face_encodings.dat')
+        enc_file = filename or self.config.get('storage', {}).get('encodings_file', str(paths.ENCODINGS_FILE))
         dat_file = enc_file[:-4] + '.dat' if enc_file.endswith('.pkl') else enc_file
 
         # 1. Primary path: Load from secure encrypted archive (.dat)
@@ -209,7 +210,7 @@ class FaceRecognitionSystem:
                 return True
 
         # 2. Migration fallback: If legacy .pkl exists, load once and auto-migrate to .dat
-        legacy_pkl = "data/face_encodings.pkl"
+        legacy_pkl = str(paths.LEGACY_ENCODINGS_PKL)
         if os.path.exists(legacy_pkl):
             try:
                 import pickle
@@ -449,7 +450,7 @@ class FaceRecognitionSystem:
 
     def save_frame(self, frame: np.ndarray):
         """Save a snapshot of the current frame with an IST timestamp."""
-        directory = "captured_images"
+        directory = str(paths.CAPTURED_IMAGES_DIR)
         os.makedirs(directory, exist_ok=True)
         timestamp = get_ist_filename_timestamp()
         filepath = os.path.join(directory, f"capture_{timestamp}.jpg")
@@ -478,8 +479,8 @@ class FaceRecognitionSystem:
             return
 
         safe_filename = clean_name.replace(" ", "_")
-        target_path = os.path.join("known_faces", f"{safe_filename}.jpg")
-        os.makedirs("known_faces", exist_ok=True)
+        target_path = str(paths.known_face_file(safe_filename))
+        os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
 
         # Save reference portrait
         pil_img = Image.fromarray(rgb_frame.astype(np.uint8))
@@ -515,8 +516,8 @@ class FaceRecognitionSystem:
 
         if encodings:
             safe_name = clean_name.replace(" ", "_")
-            os.makedirs("known_faces", exist_ok=True)
-            filename = f"known_faces/{safe_name}.jpg"
+            os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
+            filename = str(paths.known_face_file(safe_name))
 
             pil_img = Image.fromarray(rgb_frame.astype(np.uint8))
             pil_img.save(filename, 'JPEG', quality=95)
@@ -550,8 +551,8 @@ class FaceRecognitionSystem:
             encoding = self.encoder.encode_face(arr)
             if encoding is not None:
                 safe_name = clean_name.replace(" ", "_")
-                os.makedirs("known_faces", exist_ok=True)
-                filename = f"known_faces/{safe_name}.jpg"
+                os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
+                filename = str(paths.known_face_file(safe_name))
 
                 rgb_img.save(filename, 'JPEG', quality=95)
 
@@ -589,8 +590,8 @@ class FaceRecognitionSystem:
 
         try:
             safe_name = clean_name.replace(" ", "_")
-            os.makedirs("known_faces", exist_ok=True)
-            filename = f"known_faces/{safe_name}.jpg"
+            os.makedirs(paths.KNOWN_FACES_DIR, exist_ok=True)
+            filename = str(paths.known_face_file(safe_name))
 
             # Save reference image if supplied
             if reference_portrait is not None and reference_portrait.size > 0:
@@ -636,7 +637,7 @@ class FaceRecognitionSystem:
             del self.known_face_encodings[idx]
 
             # Secure file deletion constrained to known_faces folder
-            base_dir = Path("known_faces").resolve()
+            base_dir = paths.KNOWN_FACES_DIR.resolve()
             safe_filename = clean_name.replace(" ", "_")
 
             for candidate in [f"{clean_name}.jpg", f"{safe_filename}.jpg"]:

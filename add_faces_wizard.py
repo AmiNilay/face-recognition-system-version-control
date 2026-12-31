@@ -33,6 +33,7 @@ from src.composite_enrollment import (
     ENROLLMENT_STEPS
 )
 from src.security import SecurityManager
+from src import paths
 from src.utils import format_ist_timestamp, load_config
 
 
@@ -160,7 +161,7 @@ def run_face_id_wizard(name: str = "", video_source: int = 0):
                 )
 
                 safe_name = name.replace(" ", "_")
-                db.add_person(name, f"known_faces/{safe_name}.jpg")
+                db.add_person(name, paths.known_face_ref(safe_name))
                 print(f"[SAVED] Identity '{name}' successfully enrolled with multi-angle composite embedding.")
 
                 # Render final congratulatory frame for 2.5 seconds
