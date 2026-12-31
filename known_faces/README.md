@@ -30,7 +30,7 @@ This directory stores reference images for registered persons recognized by the 
 ## ⚡ How to Add Faces
 
 ### Option 1: Via the GUI Application
-1. Launch the application: `run_gui.bat`
+1. Launch the application: `scripts\run_gui.bat`
 2. Click **➕ Add** under the Known Faces panel to select an image from your computer.
 3. Or start the camera and click **📸 Capture Face** to take a live photo.
 

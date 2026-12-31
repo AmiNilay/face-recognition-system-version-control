@@ -20,8 +20,8 @@ Welcome to the **Face Recognition System** user guide. This document explains ho
 
 * **Camera:** Built-in webcam or USB webcam connected to your machine.
 * **Launch Scripts:**
-  * For GUI: Double-click `run_gui.bat` or run `python main.py --gui`.
-  * For CLI: Double-click `run_cli.bat` or run `python main.py`.
+  * For GUI: Double-click `scripts\run_gui.bat` or run `python main.py --gui`.
+  * For CLI: Double-click `scripts\run_cli.bat` or run `python main.py`.
 
 ---
 
@@ -168,7 +168,7 @@ The Face Recognition System can run as a headless, network-accessible Edge Micro
 python main.py --api --port 8000
 
 # Or launch via the one-click Windows batch script
-run_api.bat
+scripts\run_api.bat
 ```
 
 ### Key Capabilities
@@ -206,7 +206,7 @@ The system supports **multi-angle composite facial enrollment** modeled after Ap
 python add_faces_wizard.py --name "Nilay Naha"
 
 # Or double-click the Windows batch launcher
-run_face_id_wizard.bat
+scripts\run_face_id_wizard.bat
 ```
 
 #### 3. Remotely via REST API
@@ -224,7 +224,7 @@ Run recognition against any network security camera stream:
 python main.py --rtsp "rtsp://admin:password@192.168.1.100:554/h264"
 
 # Or launch via the one-click Windows batch launcher
-run_rtsp_stream.bat
+scripts\run_rtsp_stream.bat
 ```
 * **Zero-Latency Jitter Buffer:** Always processes the live frame without buffering latency drift.
 * **Auto-Reconnect:** Automatically reconnects with exponential backoff on WiFi or network dropouts.

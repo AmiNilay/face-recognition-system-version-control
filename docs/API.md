@@ -178,7 +178,7 @@ High-performance, async REST and WebSocket microservice for edge devices, mobile
 python main.py --api --port 8000
 
 # Or run the Windows batch launcher
-run_api.bat
+scripts\run_api.bat
 ```
 
 * **Interactive Swagger UI:** `http://127.0.0.1:8000/docs`

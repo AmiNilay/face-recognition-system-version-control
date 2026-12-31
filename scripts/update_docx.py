@@ -274,19 +274,19 @@ def build_document():
 
     modes = [
         ("Mode 1: Modern Desktop GUI Dashboard", 
-         "python main.py --gui   (or double-click run_gui.bat)",
+         "python main.py --gui   (or double-click scripts\run_gui.bat)",
          "Full-featured visual dashboard featuring real-time camera rendering, bounding boxes, confidence telemetry, "
          "enrolled face listbox, audio announcement toggle, and one-click Apple-styled HTML attendance report generation."),
         ("Mode 2: Apple Face ID Multi-Angle Enrollment Wizard", 
-         "python add_faces_wizard.py   (or double-click run_face_id_wizard.bat)",
+         "python add_faces_wizard.py   (or double-click scripts\run_face_id_wizard.bat)",
          "Dedicated guided enrollment tool with 36-segment circular HUD that prompts the subject through Frontal, "
          "Left, Right, Up, and Down poses, generating an L2-normalized composite embedding vector."),
         ("Mode 3: FastAPI Edge Microservice with Swagger UI", 
-         "python main.py --api --port 8000   (or double-click run_api.bat)",
+         "python main.py --api --port 8000   (or double-click scripts\run_api.bat)",
          "High-performance REST API and WebSocket microservice for edge devices and web clients. Interactive documentation "
          "available at http://127.0.0.1:8000/docs (Swagger UI) and http://127.0.0.1:8000/redoc (ReDoc)."),
         ("Mode 4: RTSP IP Camera Streaming with Motion Gating", 
-         "python main.py --rtsp \"rtsp://...\" --motion   (or double-click run_rtsp_stream.bat)",
+         "python main.py --rtsp \"rtsp://...\" --motion   (or double-click scripts\run_rtsp_stream.bat)",
          "Connects to remote network security cameras with zero-latency buffer dropping, auto-reconnect backoff, "
          "and MOG2 motion power-saving gating."),
         ("Mode 5: Lightweight Command-Line Interface (CLI)", 
@@ -489,7 +489,7 @@ def build_document():
     sig_r.font.color.rgb = RGBColor(142, 142, 147)
 
     # Save to disk
-    output_path = "Face Recognition System DOC.docx"
+    output_path = "docs/Face Recognition System DOC.docx"
     doc.save(output_path)
     print(f"[SUCCESS] Successfully updated '{output_path}' ({len(doc.paragraphs)} paragraphs, {len(doc.tables)} tables).")
 
